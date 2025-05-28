@@ -6,6 +6,30 @@
  
 #### Q1: What is the product?
 
+
+We are building a **web-based platform** that enables companies—especially publicly listed firms in Hong Kong—to efficiently generate, update, and publish their annual reports and related documents in both PDF and interactive website formats.
+
+### The Problem
+
+Currently, creating an annual report in Hong Kong is a slow, expensive, and error-prone process. Companies work with “financial printers,” manually editing long, printed drafts over marathon sessions while teams of accountants, lawyers, designers, and translators coordinate last-minute changes. Each report can cost around **HK$300,000** (not including design/translation), and mistakes or late updates are common. As the Hong Kong stock exchange shifts toward digital reporting, there is a clear need for a modern, digital-first solution.
+
+### What does the product do?
+
+- **Centralizes content creation** for annual/interim reports in a single digital workspace, replacing paper-based workflows.
+- **Automatically syncs financial numbers and text** throughout the document, ensuring all data is current—even with last-minute changes.
+- Instantly produces both a **print-ready PDF** and an **interactive website version** for easy investor navigation.
+- Enables **collaboration among multiple roles** (finance, legal, designers, auditors, translators) online, reducing back-and-forth and manual errors.
+- Provides investors with an interactive website featuring **dynamic charts** and the ability to explore and visualize key financial data.
+
+### Example Use Cases
+
+- A company secretary uploads updated financials, and all tables and charts in the report are updated instantly—eliminating manual edits.
+- A designer previews the interactive site on desktop and mobile, suggesting changes in real time.
+- An investor visits the public site, reviewing the annual report and visualizing performance data directly in the browser.
+
+
+
+
  > Short (1 - 2 min' read)
  * Start with a single sentence, high-level description of the product.
  * Be clear - Describe the problem you are solving in simple terms.
@@ -20,6 +44,54 @@
 
 
 #### Q2: Who are your target users?
+
+
+### Internal Corporate Users
+
+#### 1. **Fiona, Finance Manager**
+- **Role:** Mid-career finance professional at a publicly listed company in Hong Kong.
+- **Responsibilities:** Prepares and reviews financial statements, ensures all financial figures are accurate, and coordinates with accountants and auditors during report season.
+- **Needs:** A secure, efficient way to update numbers across all report sections, minimize manual re-entry, and ensure accuracy under tight deadlines.
+
+#### 2. **Liam, Legal Officer / Company Secretary**
+- **Role:** Oversees legal compliance and company documentation.
+- **Responsibilities:** Reviews legal disclosures, manages sensitive information, and coordinates document approvals.
+- **Needs:** A platform that supports secure collaboration, maintains version history, and prevents premature disclosure of price-sensitive information.
+
+#### 3. **Maggie, Investor Relations Specialist**
+- **Role:** Bridges communication between the company and its shareholders/investors.
+- **Responsibilities:** Prepares investor-facing content, ensures messaging clarity, and responds to investor queries about annual reports.
+- **Needs:** Tools to quickly generate interactive, easy-to-navigate web reports that make data accessible to stakeholders.
+
+---
+
+### External Collaborators
+
+#### 4. **Eric, External Auditor**
+- **Role:** Third-party financial auditor contracted by the company.
+- **Responsibilities:** Reviews and verifies financial statements for accuracy and compliance.
+- **Needs:** Controlled access to draft reports, ability to comment and suggest corrections, and assurance that all edits are tracked.
+
+#### 5. **Jessica, Designer/Typesetter**
+- **Role:** Professional hired to design the layout and style of reports.
+- **Responsibilities:** Formats documents for both PDF and web publication, ensures visual clarity, and incorporates last-minute content changes.
+- **Needs:** Access to the latest version of content, ability to preview design outputs, and a streamlined workflow to reduce back-and-forth with the company.
+
+#### 6. **Samuel, Professional Translator**
+- **Role:** Provides certified translation of corporate reports (e.g., English ↔ Chinese).
+- **Responsibilities:** Translates text for multiple audiences, ensures accuracy and cultural appropriateness.
+- **Needs:** Ability to access the most recent drafts, track sections requiring translation, and collaborate with other team members securely.
+
+---
+
+### Public User
+
+#### 7. **Investor (Public)**
+- **Profile:** Individual or institutional investor researching listed companies in Hong Kong.
+- **Needs:** Access to interactive, easy-to-understand annual reports on the company’s website, with tools to explore financial data and performance metrics.
+
+
+
 
   > Short (1 - 2 min' read max)
  * Be specific (e.g. a 'a third-year university student taking CSC301 and studying Computer Science' and not 'a student')
