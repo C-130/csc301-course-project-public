@@ -151,12 +151,15 @@ List each team member and:
 - A description of their role(s) and responsibilities including the components they'll work on and non-software related work
 - Why did you choose them to take that role? Specify if they are interested in learning that part, experienced in it, or any other reasons. Do no make things up. This part is not graded but may be reviewed later.
 
-#### Roles:
+#### Roles
+
 - **Backend:** Handles computation for report generation, communicates with the database, and interacts with APIs.
 - **Frontend:** Handles user input, allows users to edit by taking in user actions and transmitting to the backend, enables preview and export of report.
 
-#### Team members:
+#### Team members
+
 - Mingxiao Wei: I will be responsible for the backend. I'm familiar with Python, and I hope to learn Django through contributing to the backend. Also, I'm interested in handling report generation, and I might be able to come up with machine learning solutions to it.
+- Ray Chen: I will also be working on backend. I have good experience with SQL databases such as SQLite and Postgres, and I would like to learn how to use a NOSQL database like MongoDB, like we are considering using in this project.
 
 ### Q8: How will you work as a team?
 
