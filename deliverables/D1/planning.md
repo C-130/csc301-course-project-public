@@ -128,7 +128,7 @@ We have decided to license the code under the MIT license, but not publicly rele
 ### Q6: Have you met with your team?
 
 To get to know each other better, our team of five played a couple rounds of Skribbl.io while in a discord call together, this exercise encouraged us to break the ice and get used to working with eachother, it also was a fun way of seeing how people work under pressure, and led to us getting to know eachother better.
-![image](https://github.com/user-attachments/assets/48cc2b4b-0894-49b0-b3b4-306743024712)
+![image](skribbl.png)
 Some fun facts:
 Ray once met Alex Trebex, the game show host of jeopardy!
 Harminder's been to 7 different countries and knows 3 languages.
