@@ -179,11 +179,9 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
 
 ### Q11. How does your team fit within the overall team organisation of the partner?
 
-- Given the team structure of your partner, what role do you think your team will play?
-  - Our team functions as the product development, we are responsible for building the core features of the platform and insuring it works seamlessly.
+- Our team functions as the product development, we are responsible for building the core features of the platform and insuring it works seamlessly.
 - Examples include product development that includes developing new features, or quality assurance that includes developing features that test the product reliability, or software maintenance that includes fixing crucial bugs in the product.
-- Provide examples of why you think you fit this role.
-  - We fit the role because we are developing the mvp of this app, we are directly coding everything without an existing codebase while aligning with the partner’s needs.
+- We fit the role because we are developing the MVP of this app with experience across the stack; we are directly coding everything without an existing codebase while aligning with the partner’s needs.
 
 ### Q12. How does your project fit within the overall product from the partner?
 
