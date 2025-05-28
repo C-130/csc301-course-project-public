@@ -30,19 +30,6 @@ Currently, creating an annual report in Hong Kong is a slow, expensive, and erro
 
 
 
- > Short (1 - 2 min' read)
- * Start with a single sentence, high-level description of the product.
- * Be clear - Describe the problem you are solving in simple terms.
- * Specify if you have a partner, who they are (role/title), and the organization information.
- * Be concrete. For example:
-    * What are you planning to build? Is it a website, mobile app, browser extension, command-line app, etc.?      
-    * When describing the problem/need, give concrete examples of common use cases.
-    * Assume the reader knows nothing about the partner or the problem domain and provide the necessary context. 
- * Focus on *what* your product does, and avoid discussing *how* you're going to implement it.      
-   For example: This is not the time or the place to talk about which programming language and/or framework you are planning to use.
- * **Feel free (and very much encouraged) to include useful diagrams, mock-ups and/or links**.
-
-
 #### Q2: Who are your target users?
 
 
@@ -93,20 +80,49 @@ Currently, creating an annual report in Hong Kong is a slow, expensive, and erro
 
 
 
-  > Short (1 - 2 min' read max)
- * Be specific (e.g. a 'a third-year university student taking CSC301 and studying Computer Science' and not 'a student')
- * **Feel free to use personas. You can create your personas as part of this Markdown file, or add a link to an external site (for example, [Xtensio](https://xtensio.com/user-persona/)).**
-
 #### Q3: Why would your users choose your product? What are they using today to solve their problem/need?
 
-> Short (1 - 2 min' read max)
- * We want you to "connect the dots" for us - Why does your product (as described in your answer to Q1) fits the needs of your users (as described in your answer to Q2)?
- * Explain the benefits of your product explicitly & clearly. For example:
-    * Save users time (how and how much?)
-    * Allow users to discover new information (which information? And, why couldn't they discover it before?)
-    * Provide users with more accurate and/or informative data (what kind of data? Why is it useful to them?)
-    * Does this application exist in another form? If so, how does your differ and provide value to the users?
-    * How does this align with your partner's organization's values/mission/mandate?
+
+### What users do today
+
+Currently, companies in Hong Kong prepare annual and interim reports using **manual, fragmented, and time-consuming processes**. Teams rely on:
+- **“Financial printers”**: Large, specialized print shops where multiple teams (finance, legal, design, translation) work long hours in person, manually editing printed drafts.
+- **Emails and spreadsheets**: Updates to financial figures, text, and charts are tracked in separate documents and sent back-and-forth among team members, increasing the risk of version confusion and human error.
+- **Manual typesetting and design**: Designers and typesetters must reformat documents every time content changes, leading to repeated and costly last-minute work.
+- **Separate publishing for PDF and web**: Companies often pay extra for web versions or rely on static PDF uploads, limiting accessibility and interactivity for investors.
+- **High costs and error risk**: Each report can cost up to HK$300,000 (excluding translation/design), and last-minute updates can result in inconsistencies and mistakes.
+
+---
+
+### Why users would choose our product
+
+Our platform directly addresses these pain points by offering a **centralized, collaborative, and automated solution** tailored to the real-world needs of Hong Kong’s listed companies:
+
+#### **Key Benefits**
+
+- **Significantly saves time and cost**
+    - Eliminates the need for “financial printers”—work can be done fully online, reducing overtime sessions and logistical bottlenecks.
+    - Automatic syncing of data means changes only need to be made once and are reflected everywhere, reducing manual updates and cutting hours (if not days) from report preparation.
+    - By centralizing collaboration, teams avoid endless email chains and version confusion.
+
+- **Reduces human error**
+    - Consistent, up-to-date data is guaranteed across all sections, preventing mistakes that can lead to compliance issues or costly revisions.
+    - Version control and access management ensure only the right people can view/edit sensitive information.
+
+- **Enables true digital transformation**
+    - Instantly generates both print-ready PDFs and interactive web reports from the same source, eliminating the need for duplicate work and empowering companies to offer modern, investor-friendly disclosures.
+    - Interactive elements help investor relations teams better communicate financial results to the public.
+
+- **Improves security and compliance**
+    - Sensitive financial data is protected by built-in access controls, reducing the risk of premature leaks or unauthorized changes.
+
+#### **How are we different from existing solutions?**
+
+- **One platform for all roles**: Unlike traditional methods that require separate tools (email, spreadsheets, in-person sessions), our product brings together finance, legal, design, audit, translation, and investor relations teams in a single, secure environment.
+- **Automatic updates everywhere**: Most existing solutions don’t synchronize updates across every instance in the document, leading to last-minute errors. Our product automates this, reducing risk.
+- **Real web interactivity**: While some companies upload static PDFs to their sites, our solution produces fully interactive, user-friendly reports that engage modern investors.
+- **Aligned with market trends**: As the Hong Kong Stock Exchange pushes for digitalization, our product future-proofs reporting workflows for all stakeholders.
+
 
 #### Q4: What are the user stories that make up the Minumum Viable Product (MVP)?
 
