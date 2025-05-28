@@ -130,7 +130,7 @@ We have decided to license the code under the MIT license, but not publicly rele
 To get to know each other better, our team of five played a couple rounds of Skribbl.io while in a discord call together, this exercise encouraged us to break the ice and get used to working with eachother, it also was a fun way of seeing how people work under pressure, and led to us getting to know eachother better.
 ![image](skribbl.png)
 Some fun facts:  
-Ray once met Alex Trebex, the game show host of jeopardy!  
+Ray once met Alex Trebek, the game show host of jeopardy!  
 Harminder's been to 7 different countries and knows 3 languages.
 
 
@@ -169,24 +169,26 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
   - In addition to that, the partner is also in the discord available for quick questions/feedback to the project.
 
 **Collaboration:**
+
 - How are people held accountable for attending meetings, completing action items? what is your process?
   - We use Jira to track meetings as well as action items in the form of user stories
-  - We split up the user stories based on priorites and assign them throughout a sprint(1-2 weeks)
-  - Every member must open and review atleast one pull request per sprint as well as thier assigned stories
+  - We split up the user stories based on priorities and assign them throughout a sprint(1-2 weeks)
+  - Every member must open and review at least one pull request per sprint as well as their assigned stories
   - Missing/uncompleted stories will be discussed in the next sprint meeting.
 
 - How will you address the issue if one person doesn't contribute or is not responsive?
-  - If a team member misses atleast 2 stand up's without notice or fails to deliver an assigned task, the team lead (Dan) will reach out privately
-  - Continued non-contribution will escalate the issue to the TA where hopefully a solution can be found.
+  - If a team member misses at least 2 stand up's without notice or fails to deliver an assigned task, the team lead (Dan) will reach out privately
+  - Continued non-contribution will escalate the issue to the TA where hopefully a solution can be found.'
+
 ## Organisation Details
 
 ### Q11. How does your team fit within the overall team organisation of the partner?
 
 - Given the team structure of your partner, what role do you think your team will play?
-   - Our team functions as the product development, we are responsible for building the core features of the platform and insuring it works seamlessly.
+  - Our team functions as the product development, we are responsible for building the core features of the platform and insuring it works seamlessly.
 - Examples include product development that includes developing new features, or quality assurance that includes developing features that test the product reliability, or software maintenance that includes fixing crucial bugs in the product.
 - Provide examples of why you think you fit this role.
-   - We fit the role because we are developing the mvp of this app, we are directly coding everything without an existing codebase while aligning with the partner’s needs.
+  - We fit the role because we are developing the mvp of this app, we are directly coding everything without an existing codebase while aligning with the partner’s needs.
 
 ### Q12. How does your project fit within the overall product from the partner?
 
@@ -197,11 +199,10 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
 - Briefly specify what your partner considers a success for this project. Do they want you to build specific features? Publish a usable product? Just a prototype? Be as specific as you can be at this point.
 
 This semester we will deliver an **MVP** focusing on:
+
 - **Report Framework & Role Management** – laying the foundation for multi-role collaboration.
 - **Export & Preview** – generating print-ready PDFs and interactive web previews.
 - **More TBD** – additional core features to be defined as a team.
-
-
 
 ## Potential Risks
 
@@ -238,4 +239,4 @@ This semester we will deliver an **MVP** focusing on:
 - Security
   - (tbd)
 - Technical Skill gap
- - Assign tasks based on members strengths and swap if needed
+- Assign tasks based on members strengths and swap if needed
