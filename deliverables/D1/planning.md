@@ -129,8 +129,8 @@ We have decided to license the code under the MIT license, but not publicly rele
 
 To get to know each other better, our team of five played a couple rounds of Skribbl.io while in a discord call together, this exercise encouraged us to break the ice and get used to working with eachother, it also was a fun way of seeing how people work under pressure, and led to us getting to know eachother better.
 ![image](skribbl.png)
-Some fun facts:
-Ray once met Alex Trebex, the game show host of jeopardy!
+Some fun facts:  
+Ray once met Alex Trebex, the game show host of jeopardy!  
 Harminder's been to 7 different countries and knows 3 languages.
 
 
@@ -176,8 +176,8 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
   - Missing/uncompleted stories will be discussed in the next sprint meeting.
 
 - How will you address the issue if one person doesn't contribute or is not responsive?
-  -If a team member misses atleast 2 stand up's without notice or fails to deliver an assigned task, the team lead (Dan) will reach out privately
-  -Continued non-contribution will escalate the issue to the TA where hopefully a solution can be found.
+  - If a team member misses atleast 2 stand up's without notice or fails to deliver an assigned task, the team lead (Dan) will reach out privately
+  - Continued non-contribution will escalate the issue to the TA where hopefully a solution can be found.
 ## Organisation Details
 
 ### Q11. How does your team fit within the overall team organisation of the partner?
@@ -196,10 +196,11 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
 - You can be creative for these questions and even use a graphical or pictorial representation to demonstrate the fit.
 - Briefly specify what your partner considers a success for this project. Do they want you to build specific features? Publish a usable product? Just a prototype? Be as specific as you can be at this point.
 
-we will deliver an MVP focusing on:
-Report Framework & Role Management – laying the foundation for multi‑role collaboration.
-Export & Preview – generating print‑ready PDFs and interactive web previews.
-(more tbd)
+This semester we will deliver an **MVP** focusing on:
+- **Report Framework & Role Management** – laying the foundation for multi-role collaboration.
+- **Export & Preview** – generating print-ready PDFs and interactive web previews.
+- **More TBD** – additional core features to be defined as a team.
+
 
 
 ## Potential Risks
@@ -220,7 +221,7 @@ Export & Preview – generating print‑ready PDFs and interactive web previews.
 - security of data
   - Handling price-sensitive information and data without full security risks accidental exposure
 - Technical skill gap
-  - Variations in team member experience might lead to imblanced workloads and misrepresentation of progress agaisnt user stories.
+  - Variations in team member experience might lead to imblanced workloads and misrepresentation of progress against user stories.
 - (more tbd)
 
 ### Q14. What are some potential mitigation strategies for the risks you identified?
@@ -234,6 +235,6 @@ Export & Preview – generating print‑ready PDFs and interactive web previews.
 - Too many features in alloted timespan
   - Decide on features needed for mvp and stick to them, save extra features for later, the number one priority is to have a working mvp
 - Security
- - (tbd)
--Technical Skill gap
- -  Assign tasks based on members strengths and swap if needed
+  - (tbd)
+- Technical Skill gap
+ - Assign tasks based on members strengths and swap if needed
