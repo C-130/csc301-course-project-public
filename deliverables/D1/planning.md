@@ -222,6 +222,7 @@ This semester we will deliver an **MVP** focusing on:
   - Handling price-sensitive information and data without full security risks accidental exposure
 - Technical skill gap
   - Variations in team member experience might lead to imblanced workloads and misrepresentation of progress against user stories.
+- Stylistic features and variations of the report to be generated might be challenging to account for
 - (more tbd)
 
 ### Q14. What are some potential mitigation strategies for the risks you identified?
