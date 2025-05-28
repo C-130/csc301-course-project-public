@@ -39,7 +39,7 @@
   * Does this application exist in another form? If so, how does your differ and provide value to the users?
   * How does this align with your partner's organization's values/mission/mandate?
 
-### Q4: What are the user stories that make up the Minumum Viable Product (MVP)?
+### Q4: What are the user stories that make up the Minimum Viable Product (MVP)?
 
 * At least 5 user stories concerning the main features of the application - note that this can broken down further
 * You must follow proper user story format (as taught in lecture) ```As a <user of the app>, I want to <do something in the app> in order to <accomplish some goal>```
