@@ -1,0 +1,383 @@
+[Speaker 1]
+I sent it, yeah. And Kyle, can you take notes? Make sure to take notes.
+
+I think you remember, or no, that was Nguyen, right? Someone agreed to do that. But they were running a bit late, so.
+
+Hi, Karen.
+
+[Speaker 2]
+Hi, Kenji.
+
+[Speaker 1]
+You're a bit quiet, to be honest.
+
+[Speaker 2]
+One second, let me try to fix it. Does it sound better now?
+
+[Speaker 1]
+Yes, a little better. First, I'd like to apologize. One of our members is running late.
+
+But otherwise, we should be good to go. Yep, no worries.
+
+[Speaker 2]
+So, first of all, thank you for joining the meeting. And very nice to meet you all. And I'm Karen, so maybe let me do a very first introduction to myself.
+
+And then I will pass it on to you guys. So, first of all, I worked in Hong Kong for quite some years before I came to Canada. So, I have been working in the industry for most of my time in facilitations and also in BSE.
+
+So, I have been working with corporate to help them with annual reports, interim reports, and perspectives, and also, like, sustainability report. So, that's a little bit of my background, and I will pass it on to you guys.
+
+[Speaker 1]
+All right, I'll go first. I'm a second-year heading to third-year computer science student at the University of Toronto. I also study mathematics.
+
+I have a wide range of software experience in pretty much all areas. That's what I consider my specialty, just knowing a lot about software in general. And, yeah, that's pretty much it.
+
+My name is Ray. I should probably have mentioned that first. But, yeah, I'm just excited to work on this project in general.
+
+Thank you. Okay, I can go next. My name is Harminder.
+
+I'm a third-year CS specialist going into fourth year at the end of this summer. I'm mainly focused on back-end development, but I have experience with front-end development as well. And nice to meet you, ISS.
+
+[Speaker 2]
+Yeah, nice to meet you, too.
+
+[Speaker 4]
+Okay. Hi, Gary. My name is Jan.
+
+I'm a third-year CS major with my minor in University of Toronto. Mostly my interest part is in back-end and DB-related stuff. I have experience in cloud and DevOps in my previous interns.
+
+So anything like AWS, GCP, testing, deployment, CI-CD pipelines, something like that.
+
+[Speaker 2]
+Yeah, nice to meet you, Jan.
+
+[Speaker 3]
+Hello, my name is Kyle. I'm a CS specialist student in University of Toronto, and I'm going from second year to third year. I'm proficient in Python and Java, and I have some experience programming in C.
+
+And I'm familiar with machine learning libraries in Python, such as TensorFlow, PyTorch, NumPy, and SKLearn.
+
+[Speaker 2]
+Yeah, very nice to meet you. So some more background about myself. So I am not a computer science people, so I am from the business side.
+
+So you guys might have to bear with me if I speak a lot of non-technical stuff. And do ask me if I'm too technical about business stuff. And do teach me something around computer science.
+
+So I know that you guys have to work out on the milestone until August, right? So I just want to know about the timeline, because it's now the end of May, and then we have time until August. So I just want to know what is the deliverable, or what is the aim of the course, and what kind of things we should be coming up with.
+
+[Speaker 1]
+So the eventual goal of the course is to build MVP, which we call Minimum Viable Product in CS. So we just need to get something out that works, and it's good enough to satisfy people that really want it to work. And if we want to, we can continue building it.
+
+I'm actually going to pull up the schedule now. I'm not going to screen share, because it's just this, I think. But there should be a timeline for the deliverable somewhere.
+
+So deliverable one is due in five days, actually. It's May 28th. And the goal of that deliverable is just to get some planning things out of the way.
+
+It's just to get some general questions about the product out of the way, stuff like that. So basically, the goal of this meeting is to get that deliverable one basically on the route to finished. And a big part of that is also the mock-up.
+
+We'll take care of that for you. We'll communicate with you about that. So basically, I have actually a list of questions that the meeting is going to revolve around.
+
+I'll ask you those later. Deliverable two, that's when we start focusing on code stuff. And likewise, so deliverable two is just going to be due June 23rd, about a month from now.
+
+Actually, exactly a month from now. And the goal of deliverable two is just kind of a mid-coding check-in and see where everyone is at, basically, with the project. So we'll be presenting that to the TAs and we'll just show them what we have, if anything, at that point.
+
+Deliverable three. Deliverable three is the presentation of our project. Note that this is not a presentation of the code.
+
+It's a presentation of our idea and sort of like including our code in screenshots, like how far we've gotten. It's going to be like a slideshow presentation. It's listed as week 10.
+
+I'm pretty sure that's first week of August or last week of July. I don't know. I think it might be last week of July.
+
+So that's last week of July, deliverable three. And deliverable four is the final demo. That's when we actually demo the product in front of the TAs and we show them what we accomplished throughout the entire year.
+
+That's going to be August 11th. Let's do August 11th.
+
+[Speaker 2]
+So I have no idea about coding. So do you guys feel like time is very tight?
+
+[Speaker 1]
+With a five person team, we can probably... Go ahead. It's tough, but I'm pretty sure it's doable.
+
+We can get a decent MVP, I believe. I've done tighter and tighter timeframes. This is definitely a tough project.
+
+We wouldn't have taken it if we didn't know what we were getting into, that's for sure. Yeah. So I have a list of questions.
+
+Do you want me to proceed with those or do you have any other questions you want to ask first?
+
+[Speaker 2]
+Not from my side. Oh, so hi, Dan. So can we have an introduction from Dan and then we go on with the questions?
+
+[Speaker 1]
+Sorry about being late. I was commuting home. Just some things about me.
+
+I just finished my third year. I'm a CS spec. I'm currently on my co-op year, so I'm working and taking this course as well.
+
+I wouldn't say I'm really good at it, but I took the web programming course, so I guess I have some limited full stack experience. Yeah, that's it.
+
+[Speaker 2]
+Very nice to meet you. So you must be very busy with the co-op as well.
+
+[Speaker 1]
+It's okay, because it's not like a course where once you're done the nine to five and you're done, you don't have to work on it outside.
+
+[Speaker 2]
+Yeah, you would know after you start working. Shall we go on?
+
+[Speaker 1]
+Would you like me to go ahead with the questions now?
+
+[Speaker 2]
+Yeah, sure.
+
+[Speaker 1]
+All right, so we have a note taker, so we should be able to get everything down here. Some of these seem kind of redundant, but I just want kind of concrete answers so we know what to submit exactly to the TAs. Question one is what is the product?
+
+So basically just a high level single sentence description. Imagine you're trying to sell a product to someone that might need it. What would you say in a single sentence, elevator pitch kind of stuff?
+
+[Speaker 2]
+I would say it's a platform that allows corporates, especially those listed companies in Hong Kong, to produce or generate their annual reports at ease.
+
+[Speaker 1]
+All right, that's good. Question two, who are your target users? This is going to be kind of redundant, but go ahead.
+
+[Speaker 2]
+Sorry, target?
+
+[Speaker 1]
+Target users, like target audience. Who do you ideally want to use this product?
+
+[Speaker 2]
+So basically, I would say the target users will be people in finance team, accounting team, legal team, company secretary team, investor relations team, and CEO and CFO. So basically, they are the main users. And these are for internal users and external users.
+
+There would be external auditors, designers, and typesetters. And maybe we'll have a translator as well.
+
+[Speaker 1]
+In the locale of Hong Kong, right? In Hong Kong specifically. Why would your users choose to use your product versus what are they using today to solve their problem and need?
+
+And why is that insufficient?
+
+[Speaker 2]
+So basically, everyone in Hong Kong in a corporate doing annual report, they are suffering. So we do at least three reporting a year, each around 100 to 200 pages. And then in Hong Kong, they are actually quite traditional.
+
+There is something called financial printers. So they are a big office. So every year in the period of reporting time, so everyone in finance team, legal team, company secretary team, everyone will go to financial printer office, and then they will offer you a very big room with lots of equipment that you need.
+
+And then like computers, like all your printouts of draft report. So we will be locked in the room for like two days. So we work on 48 hours and then we just correct the final report.
+
+So basically, they print out everything and then we just hand marking on every pieces and then we pass it out to the people in the printer. And then they will update it for us and then they will print out another version. So you can imagine there would be a lot of human errors.
+
+So they will be updating the words wrong, the numbers wrong. So everything will be wrong. But then I think if we have a platform that we can edit ourselves, then that would be much easier for everyone in corporate.
+
+So we can basically eliminate the role of a printer. I mean financial printer. And then I see the trend that in Hong Kong, the Hong Kong exchange regulations is actually going to digital.
+
+So we no longer require a printout version of report anymore, except prospectus. So I see in the future, there will be a trend that prospectus will also go online. So we do not need a financial printer anymore.
+
+So I guess that would be a good step in now to replace those places in Hong Kong. And I think I can share with you the price of one report for one printer. So for a normal main board listed companies in Hong Kong, one annual report would represent like $300,000 a year, except a translator, except a designer.
+
+So that would be quite a huge amount for each report. So I guess if we have a platform that we can do everything ourselves and the price can be also cuts quite a lot as well.
+
+[Speaker 1]
+All right. That sounds good. Question four, it's actually quite complex.
+
+And I'm not really expecting an on the site answer. So I'm going to email this to you later, actually. Question five, that's more technical.
+
+I understand you don't have any technical experience. So I think I'm just going to skip it. It has to do with what specific technology and frameworks you want to see from the project.
+
+In question five, we'll decide as a team. We'll decide as a team and we'll send it to you and you can review it. Let me see here.
+
+[Speaker 2]
+But I'm not sure whether I will understand the technical stuff in your question five.
+
+[Speaker 1]
+Don't worry. We'll discuss it among ourselves and we'll kind of explain like layman version to you later on. Thank you.
+
+All right. These questions we should all be answering ourselves like teamwork stuff, I think. Organization details.
+
+I think we can answer those ourselves. So we're going to jump to question 13 actually. Question 13.
+
+What are some potential risks to our project? Things can be like uncertainties, legal difficulties, misaligned expectations, etc. Just like what things do you think could happen in the project that could tamper our ability to complete it?
+
+[Speaker 2]
+I would say it's potential leak of information, especially the numbers. So usually before any reports or information report, any kind of financial figures should not be disclosed. So if there is a leak, then there would be a risk of PSI.
+
+PSI, let me think. I can't remember. But basically, to prevent people from trading before the information should be published.
+
+And I think because we have a lot of people internally or externally to handle all those information and data, so security would be quite an important piece here.
+
+[Speaker 1]
+All right. And finally, question 14. What can we do potentially to make, I think this is a question more for us because it's more technical, but what can we do technically with the software potentially to mitigate the risks that have been identified?
+
+I have no idea. You don't need to answer that, it's more about us questioning. Yeah.
+
+Okay, so those are all the questions that specifically pertains to our partner in the project. I guess we should, we still have a bit of time, we should kind of stretch this out a bit. Actually, you know what, we can discuss, since we have so much time, we can discuss among ourselves the technical solutions that we can use to accomplish this.
+
+And we'll present something to you, I think, by the end of this meeting. Does that sound good to everyone? Yeah.
+
+So what immediately what I'm thinking is kind of like web app, we should probably be focusing on stuff like React, that type of stuff. You know what I'm talking about? Yeah.
+
+The problem is, I don't really have that much experience with that type of stuff. Maybe we should do something like Flask. Anyone know Flask?
+
+Is that, yeah, I've used it before, but I think it's, oh wait, actually a good question is like for this platform, like how, like, are we concerned about performance or like how quickly, like, is this a type of thing where like we have like a crap ton of people using it all at once? Is that something that?
+
+[Speaker 2]
+Yeah.
+
+[Speaker 1]
+Scalability. Because I think with Flask, that might be an issue if we want it to be very scalable. I think, I mean, for MVP.
+
+That is also true. Yeah, focus on getting something out. I mean, what's the alternative Flask called?
+
+I know there's another one in Python. I don't remember. It's Django.
+
+Yeah, we can use Django. That might be better actually. The problem is I've just never used it.
+
+Me neither. I use Next.js. Oh, Next.js. That's also good. I've definitely used Next.js. You can do Next.js. Yeah. So I think we've definitely settled on the web app so we can put that in on the Q5. We will definitely need a database to store everything. SQLite just sounds good.
+
+I don't worry too much about that. I remember using Mongo, but that was kind of the other person doing it at a hackathon, so I just don't have any idea how to use it. Is everyone familiar with SQL here?
+
+Yeah, more so than Mongo anyway. Yeah, that's for sure. I mean, Next.js and SQL, that sounds like a pretty good time to me. I don't think we need much more technology-wise. The thing with SQLite is it's not actually for actual applications. It's just local storage.
+
+You'd have to upgrade it to Mongo for actual MVP, but I know how to do that, so it's not that bad. Okay. We can work with Mongo, honestly.
+
+I've heard good things about it. No, you can use SQLite for development, and then at the end you just transform it. Oh, you can transform.
+
+I didn't know about that. Okay, we can do that. We can work with both, honestly.
+
+I understand we'll be doing a lot of document processing, so maybe we should choose... Is there any good document processing libraries in JS or Node that we can reference? Because that's probably something we need to take a look at before we commit to Next.js. I think I had some experience with...
+
+Yeah, I'm not sure, actually. Any document processing stuff I did with Flask and Python libraries. But there probably are.
+
+Probably Google something up. Looking at it, I definitely see projects to generate PDFs in Node and stuff. Node has a lot of stuff.
+
+I think the general idea... Karen, correct me if I'm wrong here. Basically, we're taking in information and generating a PDF.
+
+[Speaker 2]
+I... Let me see. I actually have a list of functionalities I wanted to share with you guys.
+
+[Speaker 1]
+Okay, go ahead. And can you share, if possible... I know these things are probably kind of confidential.
+
+Is there an example financial report we can take a look at? Just so we get an idea of what we're going to create with this program.
+
+[Speaker 2]
+One second, let me get one up. I'll put... It's not only about a PDF, but I also want to try to see if we can do one single input, but then I'll put the website at the same time, also a report.
+
+That would be something like this. And a report.
+
+[Speaker 1]
+Let's take a look.
+
+[Speaker 2]
+So it's very wordy, and then with just a little bit of pictures, but then with a lot of figures as well. But this is one of the outputs that I would like to have. But then at the same time, I want to serve some investors.
+
+So it would be great if we can have an interactive website version of report. So I'm thinking whether we can do something like when we key in the information, I mean the words and the numbers. And then we also at the same time can generate a website that shows all these in a less wordy format.
+
+And it's a lot easier for investors to navigate around everything.
+
+[Speaker 1]
+Yeah. The first thing I'm noticing is it's very wordy, like you said. And I'm not one to suggest this usually, but do you know about generative AI?
+
+[Speaker 2]
+I don't know.
+
+[Speaker 1]
+Maybe the Hong Kong government will get mad at us if we do this. But what if we implement generative AI into this project? Do you think it's a possibility or there's too much legal risks with it?
+
+But is there an alternative? Is there some deep sea thing? I know there's like APIs for...
+
+[Speaker 3]
+Yeah, there's definitely APIs.
+
+[Speaker 1]
+I've played around with them before.
+
+[Speaker 2]
+Yeah, I think API would be fine. But I'm not sure. ChatGPT is definitely banned by Hong Kong government.
+
+So I'm not sure. And I'm not sure whether they will have a higher risk of leaking the information before the report is published. So I'm not sure.
+
+But then you guys can tell me.
+
+[Speaker 1]
+Okay. So basically what I'm really seeing here is there's two parts to it. There's basically all the text and all that.
+
+And the core of that is that ultimately it's either going to have you written by an AI or it's going to have you written by someone. So we can't really do anything about all the text. But there's these graphics and these tables that I feel like we can do something sort of like TAC software.
+
+You just input the numbers and then they generate the forms for you and it's all good to send.
+
+[Speaker 2]
+But one thing is that from the user's perspective, because for all listed companies, they change all the numbers until the very last minute they publish it, even after they publish it. So I'm thinking if there would be... Because we also link all the numbers inside text as well.
+
+So for example, like turnover will be in the text. It will appear multiple times in the text. I'm not sure whether once if we update it and then we can update in the text as well.
+
+[Speaker 1]
+We can do that very easily. It shouldn't be too bad. The sustainability report, is it part of this annual report?
+
+[Speaker 2]
+Yep. So I was actually from this company and I just want to show you the second link. So the way we do it is that everything is just the same as in the sustainability report, but then they are using two different vendors.
+
+So when they do the end of the sustainability report, they have a financial printer to help them with. And then they just do all the typesetting and all the reporting stuff. And then the end of the website vendor will help them to generate these websites with the same content.
+
+So I think it's actually quite time consuming to handle two vendors. And then I'm thinking like, if we can just enter all the words into the platform and then we generate these similar websites, then that would be great. So basically the contents are just the same.
+
+[Speaker 1]
+Yeah. What I'm thinking is we can definitely get something where the content is the same, but I don't know if we can get this formatting.
+
+[Speaker 2]
+Yeah, definitely.
+
+[Speaker 1]
+I mean, we don't need this formatting. It seems like very souped up. The tables are fine.
+
+We can definitely do something with the tables in the PDF, I'm pretty sure.
+
+[Speaker 2]
+Yeah, I'm thinking if we can do something like, because I know investors, they would play around the numbers. So if we have like five years figures, so in the websites, can we do something like let them play around the numbers so they can drag and drop some numbers and then generate some charts or some tables? We'll definitely look into that.
+
+[Speaker 1]
+PDFs can be finicky to mess with, but I've definitely seen crazier things done with them. So I think we've all generally agreed on kind of the tech stack and stuff. And I think this is definitely doable, especially with this type of financial report.
+
+[Speaker 2]
+Yep.
+
+[Speaker 1]
+So let me see what else there is. I remember there was like a list of things.
+
+[Speaker 2]
+Oh yeah, organization. Yep, go ahead.
+
+[Speaker 1]
+What's your preferred method of communication? I understand we've been doing this through email, but also email is quite slow. So would you like to switch to something like, we're currently using Discord, but I don't know if you have that.
+
+Yeah, we can use something like Slack or something else. Discord is fine. Discord?
+
+Do you have a Discord? We can add you to the chat right now.
+
+[Speaker 2]
+Yeah, I haven't been using that for quite some time. Oh, I also want to know if there's any action pointer from my side.
+
+[Speaker 1]
+Anyone? Sorry, any more questions?
+
+[Speaker 2]
+Do I have to do anything to support you guys on the project?
+
+[Speaker 1]
+For now, it's fine. I think if you have any questions, we'll ask. I do have one of the questions.
+
+This is the one I left out of the earlier question asking, because I think it requires some thought. Even in the time we have left, I don't know if we'll be able to get it down. But basically, we need to make up five user stories.
+
+User stories are a concept in software engineering where you're basically describing the people that are using the product.
+
+[Speaker 2]
+So what is a user story?
+
+[Speaker 1]
+Yeah, so basically a user story is kind of like you're describing some person what they would get out of this project. So they follow this general format. As a person or as someone who uses this app, state their role.
+
+For example, in this, it would be, I guess, as an accountant at a Hong Kong financial company, I want to do something in the app. So basically, what do I want to do with this app? I want to drag in my spreadsheets and get the reports into this format in order to submit it to my company.
+
+I don't know how to really describe it well. It would be like a bare bones list of features that the MVP should be able to do. This is a general format they put in the planning MD specifically.
+
+[Speaker 2]
+Okay, give me some time, I'll send it to you today.
+
+[Speaker 1]
+And you want them to be as simple as possible.
+
+[Speaker 2]
+Okay, I'll try to do the next.
