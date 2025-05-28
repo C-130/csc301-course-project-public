@@ -29,6 +29,8 @@ Currently, creating an annual report in Hong Kong is a slow, expensive, and erro
 
 ### Q2: Who are your target users?
 
+Below are several personas that we have created that may be users of this product (separate from the user stories):
+
 ### Internal Corporate Users
 
 #### 1. **Fiona, Finance Manager**
@@ -82,49 +84,42 @@ Currently, creating an annual report in Hong Kong is a slow, expensive, and erro
 
 ### Q3: Why would your users choose your product? What are they using today to solve their problem/need?
 
-> Short (1 - 2 min' read max)
-
-- We want you to "connect the dots" for us - Why does your product (as described in your answer to Q1) fits the needs of your users (as described in your answer to Q2)?
-- Explain the benefits of your product explicitly & clearly. For example:
-  - Save users time (how and how much?)
-  - Allow users to discover new information (which information? And, why couldn't they discover it before?)
-  - Provide users with more accurate and/or informative data (what kind of data? Why is it useful to them?)
-  - Does this application exist in another form? If so, how does your differ and provide value to the users?
-  - How does this align with your partner's organization's values/mission/mandate?
+Our product would serve to completely eliminate the vast majority of work and cost for companies to issue annual reports, making it much less of a undertaking. This would make it an obvious choice for businesses of most sizes, but especially small and medium enterprises, who may not have as much capital or manpower to dedicate annually to such an undertaking. As specified before, the current system of financial printers is both costly and labour-intensive, and our product strives to eliminate most of that overhead.
 
 ### Q4: What are the user stories that make up the Minimum Viable Product (MVP)?
 
-- At least 5 user stories concerning the main features of the application - note that this can broken down further
-- You must follow proper user story format (as taught in lecture) ```As a <user of the app>, I want to <do something in the app> in order to <accomplish some goal>```
-- User stories must contain acceptance criteria. Examples of user stories with different formats can be found here: <https://www.justinmind.com/blog/user-story-examples/>. **It is important that you provide a link to an artifact containing your user stories**.
-- If you have a partner, these must be reviewed and accepted by them. You need to include the evidence of partner approval (e.g., screenshot from email) or at least communication to the partner (e.g., email you sent)
+1. Report Owner – typically a senior member of the Legal/ Company Secretary team  
+User Story:
+**"As the report owner, I want to the create and initiate the entire report framework, assign roles, and control publishing settings, so that the rest of the stakeholders team can co-edit the report efficiently."**  
+Core Responsibilities:
+   - Initiate new reports, set overall formatting, visual theme
+   - Assign multiple users to roles (e.g. content editor, finance accountant, designer, translator, reviewer, auditor) with corresponding permissions
+   - Control functions like section lock, style lock, audit lock to prevent unauthorized edit, as well as freeze version before publication
+   - Approve the final version before external submission
+   - View version history
+2. Legal Officer/ Company Secretary Officer  
+User Story:
+**"As a legal officer, I want to co-edit text, typeset, work on text styles/ headers/ paragraphing/ divider, and leave comments threads & tagging other teammates to work on it. I also want to manage graphics (upload to graphic library, insert to text and basic pic editing)."**
+3. Finance team accountant  
+User Story: **"As an accountant, I want to upload excel tables, map financial data to the report text,  have annotation/ footnote for certain data point and leaving comments threads & tagging other teammates to work on it, so that all numbers in the report text stay synced with the source data, and financial footnotes are accurately reflected without manual copy-paste."**
+4. Senior Management Reviewer (eg. CFO/ financial controller, CEO)  
+User Story:
+**"As a reviewer, I want to review the final version and leaving comments threads & tagging other teammates to work on it but I cannot modify the content, so I can provide final approval before publishing the report."**
+5. External Designer  
+User Story:
+**"As an external designer, I want to insert images and visual dividers from the image library and control layout, so that I can maintain brand consistency in visual formatting."**
+
+These were written and submitted by our partner herself, with minor edits made for the sole sake of fitting Markdown formatting.
 
 ### Q5: Have you decided on how you will build it? Share what you know now or tell us the options you are considering.
 
-> Short (1-2 min' read max)
-
-- What is the technology stack? Specify languages, frameworks, libraries, PaaS products or tools to be used or being considered.
-- How will you deploy the application?
-- Describe the architecture - what are the high level components or patterns you will use? Diagrams are useful here.
-- Will you be using third party applications or APIs? If so, what are they?
+We will be creating a web application, with a framework such as React or Django. For the backend, we will use MongoDB, so many users can access the data from different systems. We have identified many candidate libraries for Node.js and Python that take care of PDF processing, and will be selecting one after testing.
 
 ---
 
 ## Intellectual Property Confidentiality Agreement
 
-> Note this section is **not marked** but must be completed briefly if you have a partner. If you have any questions, please ask on Piazza.
-
-**By default, you own any work that you do as part of your coursework.** However, some partners may want you to keep the project confidential after the course is complete. As part of your first deliverable, you should discuss and agree upon an option with your partner. Examples include:
-
-1. You can share the software and the code freely with anyone with or without a license, regardless of domain, for any use.
-2. You can upload the code to GitHub or other similar publicly available domains.
-3. You will only share the code under an open-source license with the partner but agree to not distribute it in any way to any other entity or individual.
-4. You will share the code under an open-source license and distribute it as you wish but only the partner can access the system deployed during the course.
-5. You will only reference the work you did in your resume, interviews, etc. You agree to not share the code or software in any capacity with anyone unless your partner has agreed to it.
-
-**Your partner cannot ask you to sign any legal agreements or documents pertaining to non-disclosure, confidentiality, IP ownership, etc.**
-
-Briefly describe which option you have agreed to.
+We have decided to license the code under the MIT license, but not publicly release it. All project members and the partner shall retain joint copyright.
 
 ---
 
@@ -154,25 +149,11 @@ List each team member and:
 
 ### Q8: How will you work as a team?
 
-Describe meetings (and other events) you are planning to have.
+We will have two meetings per deliverable, one 2 weeks before the deliverable is due, and one on the week of the due date. These meetings will happen Monday night, and will be tracked with minutes as well as notes, both of which will be available on the repository.
 
-- When and where? Recurring or ad hoc? In-person or online?
-- What's the purpose of each meeting?
-- Other events could be coding sessions, code reviews, quick weekly sync meeting online, etc.
-- You should have 2 meetings with your project partner (if you have one) before D1 is due. Describe them here:
-  - You must keep track of meeting minutes and add them to your repo under "deliverables/minutes" folder
-  - You must have a regular meeting schedule established for the rest of the term.  
-  
 ### Q9: How will you organize your team?
 
-List/describe the artifacts you will produce to organize your team. (We strongly recommend that you use standard collaboration tools like Linear.app, Jira, Slack, Discord, GitHub.)
-
-- Artifacts can be To-Do lists, Task boards, schedule(s), meeting minutes, etc.
-- We want to understand:
-  - How do you keep track of what needs to get done? (You must grant your TA and partner access to systems you use to manage work)
-  - **How do you prioritize tasks?**
-  - How do tasks get assigned to team members?
-  - How do you determine the status of work from inception to completion?
+We will primarily communicate on Discord. Our code will be tracked via GitHub, and responsibilities tracked and divided via Jira.
 
 ### Q10: What are the rules regarding how your team works?
 
