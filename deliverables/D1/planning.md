@@ -170,15 +170,12 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
 
 **Collaboration:**
 
-- How are people held accountable for attending meetings, completing action items? what is your process?
-  - We use Jira to track meetings as well as action items in the form of user stories
-  - We split up the user stories based on priorities and assign them throughout a sprint(1-2 weeks)
-  - Every member must open and review at least one pull request per sprint as well as their assigned stories
-  - Missing/uncompleted stories will be discussed in the next sprint meeting.
-
-- How will you address the issue if one person doesn't contribute or is not responsive?
-  - If a team member misses at least 2 stand up's without notice or fails to deliver an assigned task, the team lead (Dan) will reach out privately
-  - Continued non-contribution will escalate the issue to the TA where hopefully a solution can be found.
+- We use Jira to track meetings as well as action items in the form of user stories
+- We split up the user stories based on priorities and assign them throughout a sprint(1-2 weeks)
+- Every member must open and review at least one pull request per sprint as well as their assigned stories
+- Missing/uncompleted stories will be discussed in the next sprint meeting.
+- If a team member misses at least 2 stand up's without notice or fails to deliver an assigned task, the team lead (Dan) will reach out privately
+- Continued non-contribution will escalate the issue to the TA where hopefully a solution can be found.
 
 ## Organisation Details
 
