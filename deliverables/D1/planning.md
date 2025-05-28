@@ -127,7 +127,7 @@ We have decided to license the code under the MIT license, but not publicly rele
 
 ### Q6: Have you met with your team?
 
-To get to know each other better, our team of five played a couple rounds of Skribbl.io while in a discord call together, this exercise encouraged us to break the ice and get used to working with eachother, it also was a fun way of seeing how people work under pressure, and led to us getting to know eachother better.
+To get to know each other better, our team of five played a couple rounds of Skribbl.io while in a discord call together, this exercise encouraged us to break the ice and get used to working with each other, it also was a fun way of seeing how people work under pressure, and led to us getting to know each other better.
 ![image](skribbl.png)
 Some fun facts:  
 Ray once met Alex Trebek, the game show host of jeopardy!  
