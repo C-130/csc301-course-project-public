@@ -132,6 +132,7 @@ To get to know each other better, our team of five played a couple rounds of Skr
 Some fun facts:  
 Ray once met Alex Trebek, the game show host of jeopardy!  
 Harminder's been to 7 different countries and knows 3 languages.
+Dan spends 7+ hours bouldering a week.
 
 ### Q7: What are the roles & responsibilities on the team?
 
