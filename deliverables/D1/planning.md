@@ -160,6 +160,7 @@ List each team member and:
 
 - Mingxiao Wei: I will be responsible for the backend. I'm familiar with Python, and I hope to learn Django through contributing to the backend. Also, I'm interested in handling report generation, and I might be able to come up with machine learning solutions to it.
 - Ray Chen: I will also be working on backend. I have good experience with SQL databases such as SQLite and Postgres, and I would like to learn how to use a NOSQL database like MongoDB, like we are considering using in this project.
+- Harminder Singh: I will be responsible for the front end, leveraging React and Tailwind CSS to design responsive, accessible UIs, and I’m eager to deepen my skills in UI/UX design and data visualization.
 
 ### Q8: How will you work as a team?
 
