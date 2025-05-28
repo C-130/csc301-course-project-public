@@ -133,7 +133,6 @@ Some fun facts:
 Ray once met Alex Trebek, the game show host of jeopardy!  
 Harminder's been to 7 different countries and knows 3 languages.
 
-
 ### Q7: What are the roles & responsibilities on the team?
 
 Describe the different roles on the team and the responsibilities associated with each role.
@@ -178,7 +177,7 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
 
 - How will you address the issue if one person doesn't contribute or is not responsive?
   - If a team member misses at least 2 stand up's without notice or fails to deliver an assigned task, the team lead (Dan) will reach out privately
-  - Continued non-contribution will escalate the issue to the TA where hopefully a solution can be found.'
+  - Continued non-contribution will escalate the issue to the TA where hopefully a solution can be found.
 
 ## Organisation Details
 
@@ -208,35 +207,20 @@ This semester we will deliver an **MVP** focusing on:
 
 ### Q13. What are some potential risks to your project?
 
-- Now that you have defined your project, what risks can you identify that might impact it?
-- Some examples of risks at this planning stage could include:
-  - Uncertainties regarding a specific feature
-  - Misaligned expectations or conflicts
-  - Lack of clarity in execution or decision-making
-  - Limited access to data, systems, or other dependencies
-  - User stories that are too abstract or too simple
-- For each risk, provide a brief bullet point and then explain the risk in detail.
-
 - Too many features in alloted timespan
   - Attempting to implement too many features within the allotted time may spread the team’s efforts too thin, especially since we only have 5 members, jeopardizing delivery of the core MVP functionality.
 - security of data
   - Handling price-sensitive information and data without full security risks accidental exposure
 - Technical skill gap
-  - Variations in team member experience might lead to imblanced workloads and misrepresentation of progress against user stories.
+  - Variations in team member experience might lead to imbalanced workloads and misrepresentation of progress against user stories.
 - Stylistic features and variations of the report to be generated might be challenging to account for
-- (more tbd)
 
 ### Q14. What are some potential mitigation strategies for the risks you identified?
 
-- Examples of mitigation strategies:
-  - More communication with the partner might help with improving clarity.
-  - Adding more details for an user story might make it less abstract.
-  - Adding an extra user story might increase the project complexity, making it less simple.
-- It's ok if you are unable to find mitigation strategies for all the risks right now.
-
 - Too many features in alloted timespan
-  - Decide on features needed for mvp and stick to them, save extra features for later, the number one priority is to have a working mvp
+  - Decide on features needed for MVP and stick to them, save extra features for later, the number one priority is to have a working MVP
 - Security
-  - (tbd)
+  - Since the project is only being demo'd, and won't be publicly released when we're working on it, as long as we make it clear that these need to be improved before public release, we can omit some of them
+  - Also things like encryption of files may be helpful, and ensuring sensitive information is stored locally and not on servers
 - Technical Skill gap
 - Assign tasks based on members strengths and swap if needed
