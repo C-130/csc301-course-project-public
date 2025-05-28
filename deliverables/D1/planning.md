@@ -160,13 +160,11 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
 
 **Communications:**
 
-- What is the expected frequency? What methods/channels will be used?
-  - Daily standup meeting through text making sure everyone is good and has the resources they need (5-10 minutes)
-  - Weekly formal meeting, through zoom if with partner or through discord if with team, will be documented in meeting notes
-  - Questions are asked via discord whenever necessary
-- If you have a partner project, what is your process for communicating with your partner? Who is responsible?
-  - The Partner Liaison (TBD) schedules bi‑weekly check‑ins with the partner and emails a summary of progress.
-  - In addition to that, the partner is also in the discord available for quick questions/feedback to the project.
+- Daily standup meeting through text making sure everyone is good and has the resources they need (5-10 minutes)
+- Weekly formal meeting, through zoom if with partner or through discord if with team, will be documented in meeting notes
+- Questions are asked via discord whenever necessary
+- The Partner Liaison (TBD) schedules bi‑weekly check‑ins with the partner and emails a summary of progress.
+- In addition to that, the partner is also in the discord available for quick questions/feedback to the project.
 
 **Collaboration:**
 
