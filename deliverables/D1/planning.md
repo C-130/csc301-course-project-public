@@ -161,20 +161,32 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
 **Communications:**
 
 - What is the expected frequency? What methods/channels will be used?
+  - Daily standup meeting through text making sure everyone is good and has the resources they need (5-10 minutes)
+  - Weekly formal meeting, through zoom if with partner or through discord if with team, will be documented in meeting notes
+  - Questions are asked via discord whenever necessary
 - If you have a partner project, what is your process for communicating with your partner? Who is responsible?
+  - The Partner Liaison (TBD) schedules bi‑weekly check‑ins with the partner and emails a summary of progress.
+  - In addition to that, the partner is also in the discord available for quick questions/feedback to the project.
 
-**Collaboration: (Share your responses to Q8 & Q9 from A1)**
-
+**Collaboration:**
 - How are people held accountable for attending meetings, completing action items? what is your process?
-- How will you address the issue if one person doesn't contribute or is not responsive?
+  - We use Jira to track meetings as well as action items in the form of user stories
+  - We split up the user stories based on priorites and assign them throughout a sprint(1-2 weeks)
+  - Every member must open and review atleast one pull request per sprint as well as thier assigned stories
+  - Missing/uncompleted stories will be discussed in the next sprint meeting.
 
+- How will you address the issue if one person doesn't contribute or is not responsive?
+  -If a team member misses atleast 2 stand up's without notice or fails to deliver an assigned task, the team lead (Dan) will reach out privately
+  -Continued non-contribution will escalate the issue to the TA where hopefully a solution can be found.
 ## Organisation Details
 
 ### Q11. How does your team fit within the overall team organisation of the partner?
 
 - Given the team structure of your partner, what role do you think your team will play?
+   - Our team functions as the product development, we are responsible for building the core features of the platform and insuring it works seamlessly.
 - Examples include product development that includes developing new features, or quality assurance that includes developing features that test the product reliability, or software maintenance that includes fixing crucial bugs in the product.
 - Provide examples of why you think you fit this role.
+   - We fit the role because we are developing the mvp of this app, we are directly coding everything without an existing codebase while aligning with the partner’s needs.
 
 ### Q12. How does your project fit within the overall product from the partner?
 
@@ -183,6 +195,12 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
 - You should also provide details of who else is contributing to what parts of the product, if you have this information. This is more important if the project that you will be working on has strong coupling with parts that will be contributed to by members other than your team (e.g., from a partner).
 - You can be creative for these questions and even use a graphical or pictorial representation to demonstrate the fit.
 - Briefly specify what your partner considers a success for this project. Do they want you to build specific features? Publish a usable product? Just a prototype? Be as specific as you can be at this point.
+
+we will deliver an MVP focusing on:
+Report Framework & Role Management – laying the foundation for multi‑role collaboration.
+Export & Preview – generating print‑ready PDFs and interactive web previews.
+(more tbd)
+
 
 ## Potential Risks
 
@@ -197,6 +215,14 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
   - User stories that are too abstract or too simple
 - For each risk, provide a brief bullet point and then explain the risk in detail.
 
+- Too many features in alloted timespan
+  - Attempting to implement too many features within the allotted time may spread the team’s efforts too thin, especially since we only have 5 members, jeopardizing delivery of the core MVP functionality.
+- security of data
+  - Handling price-sensitive information and data without full security risks accidental exposure
+- Technical skill gap
+  - Variations in team member experience might lead to imblanced workloads and misrepresentation of progress agaisnt user stories.
+- (more tbd)
+
 ### Q14. What are some potential mitigation strategies for the risks you identified?
 
 - Examples of mitigation strategies:
@@ -204,3 +230,10 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
   - Adding more details for an user story might make it less abstract.
   - Adding an extra user story might increase the project complexity, making it less simple.
 - It's ok if you are unable to find mitigation strategies for all the risks right now.
+
+- Too many features in alloted timespan
+  - Decide on features needed for mvp and stick to them, save extra features for later, the number one priority is to have a working mvp
+- Security
+ - (tbd)
+-Technical Skill gap
+ -  Assign tasks based on members strengths and swap if needed
