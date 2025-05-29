@@ -150,6 +150,7 @@ Some fun facts:
 - Ray Chen: I will also be working on backend. I have good experience with SQL databases such as SQLite and Postgres, and I would like to learn how to use a NOSQL database like MongoDB, like we are considering using in this project.
 - Harminder Singh: I will be responsible for the front end, leveraging React and Tailwind CSS to design responsive, accessible UIs, and I’m eager to deepen my skills in UI/UX design and data visualization.
 - Dan Nguyen: I will be responsible for the front end. I have limited but foundational experience with React and Bootstrap, but am looking forward to expanding my front end skills and knowledge.
+- Zhen Yuan: I will be responsible for backend and and Devops related work. I'll work on finding solution to deploy the application to cloud and find proper Cloud Offerings such as VM, Storage and Database. I'll also work on defining the CI pipeline of the product.
 
 ### Q8: How will you work as a team?
 
