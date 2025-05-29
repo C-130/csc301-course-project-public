@@ -200,30 +200,23 @@ We will primarily communicate on Discord. Our code will be tracked via GitHub, a
 
 ### Q12. How does your project fit within the overall product from the partner?
 
-- Look at the big picture of the product and think about how your project fits into this product.
-- Is your project the first step towards building this product? Is it the first prototype? Are you developing the frontend of a product whose backend is developed by the partner? Are you building the release pipelines for a product that is developed by the partner? Are you building a core feature set and take full ownership of these features?
 - Our project will be the first "prototype" and will include both a frontend and backend component. We are developing a core feature set and will be taking full ownership of these features. This core feature set will be a subset of the full list of functionalities/features given by our partner, see below for details.
-
-- You should also provide details of who else is contributing to what parts of the product, if you have this information. This is more important if the project that you will be working on has strong coupling with parts that will be contributed to by members other than your team (e.g., from a partner).
 - We will be primarily working with one member of the CHKL (Collab Hong Kong Limited) team. This member will provide us with guidance in regards to the final features and required functionality of our project. This member does not come from a technical background, and will instead be providing us with expected inputs and their corresponding outputs (e.x. example auditing information, or completed annual reports, etc.). This member made it clear that we would not be working with any others on their team.
-
-- You can be creative for these questions and even use a graphical or pictorial representation to demonstrate the fit.
-- Briefly specify what your partner considers a success for this project. Do they want you to build specific features? Publish a usable product? Just a prototype? Be as specific as you can be at this point.
 - Our partner expects some of the following functionality as requirements:
-1. Upload & Data Ingestion
-•	Drag-and-drop file upload (support DOCX, XLSX, CSV, PDF)
-•	Real-time data import from financial systems (SAP, Oracle, Bloomberg)
-•	OCR (Optical Character Recognition) for scanned documents
-•	AI-powered data structuring (automatically recognize financial tables, figures, sections)
-2. Intelligent Document Editor
-•	Rich-text & financial formatting tools (automatic styling for headers, footers, tables)
-•	AI-powered content suggestions (improve wording, standardize terminology)
-•	Pre-built templates for annual reports, IPO documents, ESG reports
-•	Autosave & Version History (track edits, revert changes, compare versions)
-3. Compliance & Regulatory Standardization
-•	Auto-format documents to comply with regulatory requirement, eg. IFRS, HKEX, SFC, ESG guidelines
-•	Legal clause suggestion & validation (ensure standard disclosures are included)
-•	Automated footnote & reference generation
+  1. Upload & Data Ingestion
+     - Drag-and-drop file upload (support DOCX, XLSX, CSV, PDF)
+     - Real-time data import from financial systems (SAP, Oracle, Bloomberg)
+     - OCR (Optical Character Recognition) for scanned documents
+     - AI-powered data structuring (automatically recognize financial tables, figures, sections)
+  2. Intelligent Document Editor
+     - Rich-text & financial formatting tools (automatic styling for headers, footers, tables)
+     - AI-powered content suggestions (improve wording, standardize terminology)
+     - Pre-built templates for annual reports, IPO documents, ESG reports
+     - Autosave & Version History (track edits, revert changes, compare versions)
+  3. Compliance & Regulatory Standardization
+     - Auto-format documents to comply with regulatory requirement, eg. IFRS, HKEX, SFC, ESG guidelines
+     - Legal clause suggestion & validation (ensure standard disclosures are included)
+     - Automated footnote & reference generation
 
 To summarize, this semester we will deliver an **MVP** focusing on:
 
