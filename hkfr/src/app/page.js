@@ -78,22 +78,31 @@ export default function Home() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {/* Feature 1 */}
                     <div className="p-8 rounded-xl bg-white flex flex-col items-center shadow-md">
-                        {/* Icon */}
-                        <Image src="/ai.png" alt="AI-Powered Icon" width={55} height={55} />
+                        {/* Icon with background */}
+                        <div className="relative">
+                            <Image src="/green_icon_bg.svg" alt="Icon Background" width={80} height={80} className="absolute" />
+                            <Image src="/ai.png" alt="AI-Powered Icon" width={55} height={55} className="relative z-10" />
+                        </div>
                         <h3 className="text-xl font-semibold mt-4 mb-2" style={{ color: '#4d4d4d' }}>AI-Powered</h3>
                         <p className="text-gray-500 text-center">blahblahblahblahblahblahblahblahblahblah blahblahblah</p>
                     </div>
                     {/* Feature 2 */}
                     <div className="p-8 rounded-xl bg-white flex flex-col items-center shadow-md">
-                        {/* Icon */}
-                        <Image src="/regulatory_compliance.svg" alt="Regulatory Compliance Icon" width={55} height={55} />
+                        {/* Icon with background */}
+                        <div className="relative">
+                            <Image src="/green_icon_bg.svg" alt="Icon Background" width={80} height={80} className="absolute" />
+                            <Image src="/regulatory_compliance.svg" alt="Regulatory Compliance Icon" width={55} height={55} className="relative z-10" />
+                        </div>
                         <h3 className="text-xl font-semibold mt-4 mb-2" style={{ color: '#4d4d4d' }}>Regulatory Compliance</h3>
                         <p className="text-gray-500 text-center">blahblahblahblahblahblahblahblahblahblah blahblahblah</p>
                     </div>
                     {/* Feature 3 */}
                     <div className="p-8 rounded-xl bg-white flex flex-col items-center shadow-md">
-                        {/* Icon */}
-                        <Image src="/collaboration.svg" alt="Collaboration Icon" width={55} height={55} />
+                        {/* Icon with background */}
+                        <div className="relative">
+                            <Image src="/green_icon_bg.svg" alt="Icon Background" width={80} height={80} className="absolute" />
+                            <Image src="/collaboration.svg" alt="Collaboration Icon" width={55} height={55} className="relative z-10" />
+                        </div>
                         <h3 className="text-xl font-semibold mt-4 mb-2" style={{ color: '#4d4d4d' }}>Real-time Collaboration</h3>
                         <p className="text-gray-500 text-center">blahblahblahblahblahblahblahblahblahblah blahblahblah</p>
                     </div>
