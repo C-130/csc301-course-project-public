@@ -19,7 +19,7 @@ export default function Home() {
                         <li><Link href="#about">About Us</Link></li>
                     </ul>
                     <Link href="/editor">
-                        <Button className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-md font-semibold shadow" size="lg">
+                        <Button className="text-white px-6 py-2 rounded-md font-semibold shadow" size="lg" style={{ backgroundColor: '#43A046' }}>
                             Start Now →
                         </Button>
                     </Link>
@@ -43,19 +43,19 @@ export default function Home() {
                             >
                                 Your one stop shop for
                             </span> <br />
-                            <span className="text-green-500">all your financial reports</span>
+                            <span style={{ color: '#43A046' }}>all your financial reports</span>
                         </h1>
                         <p className="text-gray-500 text-lg mb-8">
                             Tired of spending countless hours sifting through...............
                         </p>
-                        <Button className="bg-green-500 hover:bg-green-600 text-white px-8 py-2 rounded-md font-semibold text-lg" size="lg">
+                        <Button className="text-white px-8 py-2 rounded-md font-semibold text-lg" size="lg" style={{ backgroundColor: '#43A046' }}>
                             Start
                         </Button>
                         {/* Carousel dots (static) */}
                         <div className="flex justify-center md:justify-start mt-8 gap-2">
-                            <span className="w-3 h-3 rounded-full bg-green-400 inline-block" />
-                            <span className="w-3 h-3 rounded-full bg-green-200 inline-block" />
-                            <span className="w-3 h-3 rounded-full bg-green-200 inline-block" />
+                            <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: '#43A046' }} />
+                            <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: '#43A046', opacity: 0.3 }} />
+                            <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: '#43A046', opacity: 0.3 }} />
                         </div>
                     </div>
                     {/* Right: Illustration */}
