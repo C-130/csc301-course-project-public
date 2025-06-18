@@ -48,9 +48,11 @@ export default function Home() {
                         <p className="text-gray-500 text-lg mb-8">
                             Tired of spending countless hours sifting through...............
                         </p>
-                        <Button className="text-white px-8 py-2 rounded-md font-semibold text-lg" size="lg" style={{ backgroundColor: '#43A046' }}>
-                            Start
-                        </Button>
+                        <Link href="/editor">
+                            <Button className="text-white px-8 py-2 rounded-md font-semibold text-lg" size="lg" style={{ backgroundColor: '#43A046' }}>
+                                Start
+                            </Button>
+                        </Link>
                         {/* Carousel dots (static) */}
                         <div className="flex justify-center md:justify-start mt-8 gap-2">
                             <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: '#43A046' }} />
