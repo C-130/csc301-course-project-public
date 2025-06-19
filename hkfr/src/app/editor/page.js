@@ -114,66 +114,68 @@ export default function EditorPage() {
         </div>
       </div>
       {/* Sidebar Overlay */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 pointer-events-none flex justify-end z-50">
-          <div className="w-[500px] h-full bg-[#f6f6fa] shadow-lg p-8 flex flex-col relative pointer-events-auto">
-            {/* Close Icon */}
+      <div className="fixed inset-0 pointer-events-none flex justify-end z-50">
+        <div 
+          className={`w-[500px] h-full bg-[#f6f6fa] shadow-lg p-8 flex flex-col relative pointer-events-auto transform transition-transform duration-300 ease-in-out ${
+            sidebarOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          {/* Close Icon */}
+          <button
+            className="absolute top-6 right-6 p-2 hover:bg-gray-200 rounded-full"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <Image src="/editor_close.svg" alt="Close" width={24} height={24} />
+          </button>
+          {/* Title */}
+          <h2
+            className="mb-6 mt-2 text-gray-800 font-semibold"
+            style={{ fontFamily: 'Inter, Arial, Helvetica, sans-serif', fontSize: '32px' }}
+          >
+            Share &quot;Test Report&quot;
+          </h2>
+          {/* Collaborator Input */}
+          <input
+            type="text"
+            placeholder="Add collaborators by email, username, etc."
+            className="w-full rounded-lg bg-white border border-gray-200 px-4 py-3 mb-4 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-200"
+            value={collaborator}
+            onChange={e => setCollaborator(e.target.value)}
+          />
+          {/* Role Dropdown */}
+          <div className="relative mb-8">
             <button
-              className="absolute top-6 right-6 p-2 hover:bg-gray-200 rounded-full"
-              onClick={() => setSidebarOpen(false)}
+              className="w-full flex items-center rounded-lg bg-white border border-gray-200 px-6 py-5 text-gray-700 focus:outline-none relative text-xl"
+              onClick={() => setDropdownOpen(v => !v)}
+              type="button"
             >
-              <Image src="/editor_close.svg" alt="Close" width={24} height={24} />
+              <span className="absolute left-6 top-1/2 -translate-y-1/2"><Image src="/editor_sidebar_dropdown.svg" alt="Dropdown" width={28} height={28} /></span>
+              <span className="mx-auto absolute left-0 right-0 text-center pointer-events-none text-lg">{role}</span>
             </button>
-            {/* Title */}
-            <h2
-              className="mb-6 mt-2 text-gray-800 font-semibold"
-              style={{ fontFamily: 'Inter, Arial, Helvetica, sans-serif', fontSize: '32px' }}
-            >
-              Share &quot;Test Report&quot;
-            </h2>
-            {/* Collaborator Input */}
-            <input
-              type="text"
-              placeholder="Add collaborators by email, username, etc."
-              className="w-full rounded-lg bg-white border border-gray-200 px-4 py-3 mb-4 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-200"
-              value={collaborator}
-              onChange={e => setCollaborator(e.target.value)}
-            />
-            {/* Role Dropdown */}
-            <div className="relative mb-8">
-              <button
-                className="w-full flex items-center rounded-lg bg-white border border-gray-200 px-6 py-5 text-gray-700 focus:outline-none relative text-xl"
-                onClick={() => setDropdownOpen(v => !v)}
-                type="button"
-              >
-                <span className="absolute left-6 top-1/2 -translate-y-1/2"><Image src="/editor_sidebar_dropdown.svg" alt="Dropdown" width={28} height={28} /></span>
-                <span className="mx-auto absolute left-0 right-0 text-center pointer-events-none text-lg">{role}</span>
-              </button>
-              {dropdownOpen && (
-                <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow z-10">
-                  {['Editor', 'Viewer', 'Commenter'].map(r => (
-                    <div
-                      key={r}
-                      className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${role === r ? 'font-semibold text-green-700' : ''}`}
-                      onClick={() => { setRole(r); setDropdownOpen(false); }}
-                    >
-                      {r}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            {/* Done Button */}
-            <button
-              className="flex items-center justify-center gap-2 border border-gray-300 rounded-lg px-8 py-3 text-green-700 font-semibold text-lg hover:bg-green-50 transition mt-auto"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <Image src="/editor_sidebar_+.svg" alt="Done" width={40} height={40} />
-              Done
-            </button>
+            {dropdownOpen && (
+              <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow z-10">
+                {['Editor', 'Viewer', 'Commenter'].map(r => (
+                  <div
+                    key={r}
+                    className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${role === r ? 'font-semibold text-green-700' : ''}`}
+                    onClick={() => { setRole(r); setDropdownOpen(false); }}
+                  >
+                    {r}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
+          {/* Done Button */}
+          <button
+            className="flex items-center justify-center gap-2 border border-gray-300 rounded-lg px-8 py-3 text-green-700 font-semibold text-lg hover:bg-green-50 transition mt-auto"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <Image src="/editor_sidebar_+.svg" alt="Done" width={40} height={40} />
+            Done
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
-} 
+}
