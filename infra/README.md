@@ -15,5 +15,7 @@ We'll use google cloud as the cloud platform to host all of our application. Fol
 
 Please ensure you have following tools installed on your computer
 
+* Terraform CLI (https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli)
+* Terragrunt (https://terragrunt.gruntwork.io/docs/getting-started/install/)
 
 
