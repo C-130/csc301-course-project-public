@@ -8,6 +8,17 @@ variable "cluster_name" {
   description = "The name of the GKE cluster."
 }
 
+variable "regional" {
+  type        = bool
+  description = "Whether the cluster is regional or zonal."
+  default     = true
+}
+
+variable "zones" {
+  type        = list(string)
+  description = "The zones where the cluster will be created."
+}
+
 variable "region" {
   type        = string
   description = "The region where the cluster will be created."
@@ -209,4 +220,16 @@ variable "deletion_protection" {
   type        = bool
   description = "Whether to enable deletion protection for the cluster."
   default     = false
+}
+
+variable "dns_allow_external_traffic" {
+  type        = bool
+  description = "Whether to allow external traffic to the cluster."
+  default     = true
+}
+
+variable "fleet_project" {
+  type        = string
+  description = "The project ID of the fleet project."
+  default     = null
 }

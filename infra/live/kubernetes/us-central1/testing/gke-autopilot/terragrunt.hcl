@@ -20,8 +20,11 @@ inputs = {
     create_cluster = true
 
     project_id = local.account_vars.project_id
+    fleet_project = local.account_vars.project_id
     cluster_name = join("-", [local.account_name, local.region_vars.region, local.env_vars.env])
+    regional = false
     region = local.region_vars.region
+    zones = local.env_vars.zones
 
     # Network configuration
     network    = "default"
@@ -30,6 +33,7 @@ inputs = {
     gke_ipv4_control_network_cidr_base = local.account_vars.gke_ipv4_control_network_cidr_base
     gke_ipv4_control_network_cidr_newbit = local.account_vars.gke_ipv4_control_network_cidr_newbit
     gke_ipv4_control_network_cidr_index = 0
+    dns_allow_external_traffic = true
 
     # Release channel
     release_channel = "REGULAR"
@@ -40,8 +44,8 @@ inputs = {
     # In production, restrict this to specific CIDR blocks
     master_authorized_networks = [
         {
-            cidr_block   = "0.0.0.0/0"
-            display_name = "All"
+            cidr_block   = "8.8.8.8/32"
+            display_name = "Only Allow Google"
         }
     ]
 } 
