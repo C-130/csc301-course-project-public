@@ -8,5 +8,5 @@ locals {
     project_id = local.credentials.project_id
 
     gke_ipv4_control_network_cidr_base = "172.32.0.0/20"
-    gke_ipv4_control_network_cidr_new_bits = 8
+    gke_ipv4_control_network_cidr_newbit = 8
 }
