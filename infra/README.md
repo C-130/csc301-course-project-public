@@ -108,9 +108,8 @@ This repository follows a modular approach for Infrastructure as Code using [Ter
    - Initialize and apply the configuration using Terragrunt:
      ```bash
      cd live/kubernetes/us-central1/testing/cloud-sql
-     terragrunt init
-     terragrunt plan
-     terragrunt apply
+     terragrunt run plan
+     terragrunt run apply
      ```
    - This will provision or update resources in Google Cloud using the specified module and variables.
 

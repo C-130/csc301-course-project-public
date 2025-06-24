@@ -22,7 +22,7 @@ inputs = {
     project_id = local.account_vars.project_id
     fleet_project = local.account_vars.project_id
     cluster_name = join("-", [local.account_name, local.region_vars.region, local.env_vars.env])
-    regional = false
+    regional = true
     region = local.region_vars.region
     zones = local.env_vars.zones
 
