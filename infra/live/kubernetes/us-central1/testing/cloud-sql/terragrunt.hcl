@@ -29,7 +29,7 @@ inputs = {
     
     region = local.region_vars.region
     zone = local.env_vars.zone
-    tier = "db-custom-1-3840"
+    tier = "db-g1-small"
 
     ipv4_enabled = true
 

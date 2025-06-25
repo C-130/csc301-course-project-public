@@ -13,6 +13,11 @@ variable "project_id" {
   description = "The project ID of the cluster."
 }
 
+variable "namespaces" {
+  type        = list(string)
+  description = "The namespaces to create."
+  default     = []
+}
 
 variable "helm_releases" {
   description = "Map of Helm releases to deploy. Each entry should contain repository, chart, namespace, create_namespace, and values_file."
@@ -24,4 +29,16 @@ variable "helm_releases" {
     values_file      = string
     version          = optional(string)
   }))
+}
+
+variable "external_secrets" {
+  type        = object({
+    enabled = bool
+    repository = string
+    chart = string
+    namespace = string
+    create_namespace = bool
+    values_file = string
+    version = string
+  })
 }

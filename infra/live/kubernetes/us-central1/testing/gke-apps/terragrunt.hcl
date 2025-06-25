@@ -21,14 +21,30 @@ inputs = {
     region = local.region_vars.region
     project_id = local.account_vars.project_id
 
+    namespaces = [
+        "hkfr-test",
+        "hkfr-staging",
+        "hkfr-prod",
+    ]
+
     helm_releases = {
-        argocd = {
-            repository       = "https://argoproj.github.io/argo-helm"
-            chart            = "argo-cd"
-            namespace        = "argocd"
-            create_namespace = true
-            values_file      = "${get_repo_root()}/infra/helm/argocd/values-testing.yaml"
-            version          = "8.1.1"
-        }
+        // argocd = {
+        //     repository       = "https://argoproj.github.io/argo-helm"
+        //     chart            = "argo-cd"
+        //     namespace        = "argocd"
+        //     create_namespace = true
+        //     values_file      = "${get_repo_root()}/infra/helm/argocd/values-testing.yaml"
+        //     version          = "8.1.1"
+        // }
+    }
+
+    external_secrets = {
+        enabled = true
+        repository = "https://charts.external-secrets.io"
+        chart = "external-secrets"
+        namespace = "external-secrets"
+        create_namespace = true
+        values_file = "${get_repo_root()}/infra/helm/external-secrets/values.yaml"
+        version = "0.18.0"
     }
 }
