@@ -74,11 +74,32 @@ The whole hkfr application runs on **Google Cloud Platform**. We have a dedicate
 
 ## Develop on cloud
 
-Please follow instruction in [develop-on-cloud.md](./develop-on-cloud.md) to understand how hkfr is deployed to cloud.
+**Please follow instruction in [develop-on-cloud.md](./develop-on-cloud.md) to understand how hkfr is deployed to cloud.**
+
+In short, we use `terraform/terragrunt` to provision google cloud resources.
+
+```bash
+cd infra
+cd live/projects
+terragrunt run-all plan && terragrunt run-all apply # To deploy cluster level resources
+cd ..
+cd live/kubernetes/us-central1/testing
+terragrunt run-all plan && terragrunt run-all apply
+```
+
+For details after resource provision, please check [develop-on-cloud.md](./develop-on-cloud.md)
 
 ### Github Workflow
 
 ### Deployment Instructions
+
+We use **ArgoCD** to manage application deployment. ArgoCD is deployed in our GKE cluster and is public accessible via following link:
+
+https://argocd.hkfr.live
+
+To login, use `admin` as username. Ask Zhen Yuan (@zhenyuan1001) on discord for the password.
+
+Once inside, you can create application and deploy it into our cluster.
 
 
 ## Coding Standards and Guidelines

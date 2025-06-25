@@ -30,29 +30,34 @@ dex:
 redis:
   resources:
     requests:
-      cpu: 500m
+      cpu: 300m
       memory: 100Mi
     limits:
-      cpu: 500m
-      memory: 1000Mi
+      cpu: 300m
+      memory: 512Mi
 
 repoServer:
   resources:
     requests:
-      cpu: 500m
+      cpu: 400m
       memory: 100Mi
     limits:
-      cpu: 500m
-      memory: 1000Mi
+      cpu: 400m
+      memory: 512Mi
 
 applicationSet:
   resources:
     requests:
-      cpu: 500m
+      cpu: 250m
       memory: 100Mi
     limits:
-      cpu: 500m
-      memory: 1000Mi
+      cpu: 400m
+      memory: 512Mi
 
 notifications:
   enabled: false
+
+
+configs:
+  params:
+    "server.insecure": "true"

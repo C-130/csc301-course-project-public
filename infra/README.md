@@ -129,4 +129,4 @@ Please use following order to bootstrap clusters:
 * cloud-sql
 * gke-autopilot
 * gke-apps
-* gke-autopilot
+* gke-network
