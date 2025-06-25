@@ -120,3 +120,13 @@ This repository follows a modular approach for Infrastructure as Code using [Ter
 - **Never commit secrets** (such as service account keys) to the repository.
 
 For more details, see the README in each module's folder and the [Terragrunt documentation](https://terragrunt.gruntwork.io/docs/).
+
+### Bootstrap Order:
+
+Please use following order to bootstrap clusters:
+
+* project
+* cloud-sql
+* gke-autopilot
+* gke-apps
+* gke-autopilot

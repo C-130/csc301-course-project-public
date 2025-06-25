@@ -3,5 +3,8 @@ resource "kubernetes_namespace" "namespaces" {
 
   metadata {
     name = each.value
+    labels = {
+      "app" = "hkfr"
+    }
   }
 }

@@ -47,4 +47,25 @@ inputs = {
         values_file = "${get_repo_root()}/infra/helm/external-secrets/values.yaml"
         version = "0.18.0"
     }
+
+    argocd = {
+        enabled = true
+        repository       = "https://argoproj.github.io/argo-helm"
+        chart            = "argo-cd"
+        namespace        = "argocd"
+        create_namespace = true
+        values_file      = "${get_repo_root()}/infra/helm/argocd/values-testing.yaml"
+        version          = "8.1.1"
+    }
+
+    cert-manager = {
+        enabled = true
+        repository = "https://charts.jetstack.io"
+        chart = "cert-manager"
+        namespace = "cert-manager"
+        create_namespace = true
+        values_file = "${get_repo_root()}/infra/helm/cert-manager/values.yaml"
+        version = "1.18.1"
+        deploy_issuer = false
+    }
 }

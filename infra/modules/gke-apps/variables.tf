@@ -42,3 +42,28 @@ variable "external_secrets" {
     version = string
   })
 }
+
+variable "argocd" {
+  type        = object({
+    enabled = bool
+    repository = string
+    chart = string
+    namespace = string
+    create_namespace = bool
+    values_file = string
+    version = string
+  })
+}
+
+variable "cert-manager" {
+  type        = object({
+    enabled = bool
+    repository = string
+    chart = string
+    namespace = string
+    create_namespace = bool
+    values_file = string
+    version = string
+    deploy_issuer = bool
+  })
+}
