@@ -1,20 +1,20 @@
 server:
   resources:
     requests:
-      cpu: 500m
-      memory: 100Mi
+      cpu: 200m
+      memory: 256Mi
     limits:
-      cpu: 500m
-      memory: 1000Mi
+      cpu: 200m
+      memory: 256Mi
 
 controller:
   resources:
     requests:
-      cpu: 500m
+      cpu: 300m
       memory: 100Mi
     limits:
-      cpu: 500m
-      memory: 1000Mi
+      cpu: 300m
+      memory: 512Mi
 
 
 dex:
@@ -30,29 +30,29 @@ dex:
 redis:
   resources:
     requests:
-      cpu: 300m
-      memory: 100Mi
+      cpu: 150m
+      memory: 256Mi
     limits:
-      cpu: 300m
-      memory: 512Mi
+      cpu: 150m
+      memory: 256Mi
 
 repoServer:
   resources:
     requests:
-      cpu: 400m
-      memory: 100Mi
+      cpu: 300m
+      memory: 384Mi
     limits:
-      cpu: 400m
-      memory: 512Mi
+      cpu: 300m
+      memory: 384Mi
 
 applicationSet:
   resources:
     requests:
-      cpu: 250m
-      memory: 100Mi
+      cpu: 100m
+      memory: 384Mi
     limits:
-      cpu: 400m
-      memory: 512Mi
+      cpu: 100m
+      memory: 384Mi
 
 notifications:
   enabled: false
