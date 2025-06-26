@@ -1,0 +1,16 @@
+resources: 
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+webhook:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+certController:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
