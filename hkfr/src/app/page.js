@@ -1,8 +1,35 @@
+"use client";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function Home() {
+    const router = useRouter();
+    const [loading, setLoading] = useState(false);
+
+    async function handleStartClick() {
+        setLoading(true);
+        try {
+        const res = await fetch("/api/auth/verify", {
+            credentials: "include",
+        });
+        if (res.ok) {
+            // logged in  go to dashboard
+            router.push("/ui/dashboard");
+        } else {
+            // not logged in go to register
+            router.push("/ui/register");
+        }
+        } catch (err) {
+        // on error assume not logged in
+        router.push("/ui/register");
+        } finally {
+        setLoading(false);
+        }
+    }
+
     return (
         <div className="min-h-screen bg-white">
             {/* Header/Navbar */}
@@ -18,11 +45,15 @@ export default function Home() {
                         <li><Link href="#pricing">Pricing</Link></li>
                         <li><Link href="#about">About Us</Link></li>
                     </ul>
-                    <Link href="/editor">
-                        <Button className="text-white px-6 py-2 rounded-md font-semibold shadow" size="lg" style={{ backgroundColor: '#43A046' }}>
-                            Start Now →
-                        </Button>
-                    </Link>
+                    <Button
+            size="lg"
+            className="text-white px-6 py-2 rounded-md font-semibold shadow cursor-pointer"
+            style={{ backgroundColor: "#43A046" }}
+            onClick={handleStartClick}
+            disabled={loading}
+          >
+            {loading ? "Checking…" : "Start Now →"}
+          </Button>
                 </nav>
             </header>
 
@@ -48,11 +79,10 @@ export default function Home() {
                         <p className="text-gray-500 text-lg mb-8">
                             Tired of spending countless hours sifting through...............
                         </p>
-                        <Link href="/editor">
-                            <Button className="text-white px-8 py-2 rounded-md font-semibold text-lg" size="lg" style={{ backgroundColor: '#43A046' }}>
+                        <Button onClick={handleStartClick} className="text-white px-8 py-2 rounded-md font-semibold text-lg cursor-pointer" size="lg" style={{ backgroundColor: '#43A046' }}>
                                 Start
-                            </Button>
-                        </Link>
+                        </Button>
+                        
                         {/* Carousel dots (static) */}
                         <div className="flex justify-center md:justify-start mt-8 gap-2">
                             <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: '#43A046' }} />
