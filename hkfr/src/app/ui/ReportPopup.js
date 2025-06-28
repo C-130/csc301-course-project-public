@@ -20,7 +20,7 @@ export default function ReportPopup({ open, onClose, onBlankClick }) {
       }, 250); // match fade-out duration
       return () => clearTimeout(timeout);
     }
-  }, [open]);
+  }, [open,isVisible]);
 
   if (!isVisible) return null;
 
