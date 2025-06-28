@@ -1,4 +1,4 @@
-# CHKL​
+# HKFR
 > _Note:_ This document is intended to be relatively short. Be concise and precise. Assume the reader has no prior knowledge of your application and is non-technical. 
 ​
 ## Partner Intro (Work in progress)
@@ -58,21 +58,101 @@ Our MVP focuses on delivering core functionalities essential for collaborative r
  * How do you access it? For example: Are accounts pre-created or does a user register? Where do you start? etc. 
  * Provide clear steps for using each feature described in the previous section.
  * This section is critical to testing your application and must be done carefully and thoughtfully.
- 
-## Development requirements (Work in progress)
 
-### Tech Stack
+### Access the homepage
 
-### Build and Run Application Locally
+Link to HKFR: [https://hkfr.live](https://hkfr.live)
  
- 
-## Deployment and Github Workflow (Work in progress)
-​
+
+
+## Tech Stack
+
+The diagram below illustrates the architecture
+
+> The diagram below can also be viewed online at [lucidchart](https://lucid.app/lucidchart/3c9c583f-f7fd-4adf-bd7a-776f838c341b/edit?viewport_loc=-325%2C-151%2C4148%2C1469%2C0_0&invitationId=inv_c7c03b56-da0f-4dd0-805d-a6b7b02a68e6) You need a lucid account (free) to view it
+
+
+![hkfr](./diagram/hkfr_highlevel.png)
+
+Our tech stack is designed for scalability, security, and ease of collaboration, as illustrated in the architecture diagram above.
+
+- **Frontend:** Users interact with the application via a web interface, which communicates securely through the GCP External HTTP(S) Load Balancer and API Gateway.
+- **Backend:** The core application logic runs in a GKE (Google Kubernetes Engine) cluster, managed by ArgoCD for continuous deployment. The backend services are containerized using Docker and orchestrated by Kubernetes.
+- **Data Storage:** We use Google Cloud SQL for relational data, Google Cloud Storage for file assets, and Secret Manager for secure management of sensitive information.
+- **CI/CD & Infrastructure:** Source code is managed on GitHub. CI/CD pipelines are implemented using GitHub Actions, which build Docker images and push them to Google Container Registry. Infrastructure provisioning and management are automated with Terraform and Terragrunt, ensuring reproducible and version-controlled cloud resources.
+- **Security:** All communication is secured via HTTPS, and sensitive credentials are managed using Google Secret Manager and Kubernetes secrets.
+
+This stack enables rapid development, robust deployment, and secure, reliable operation of the HKFR application.
+
+### Front End
+
+### Back End
+
 ### Infrstructure
 
-The whole hkfr application runs on **Google Cloud Platform**. We have a dedicated folder [infra](./infra/) that documents the infrastructure setup of hkfr. Please read the [README.md](./infra/README.md) to understand how hkfr is hosted on the cloud.
+The whole hkfr application runs on **Google Cloud Platform**. We have a dedicated folder [infra](./infra/) that documents the infrastructure setup of hkfr. Please read the [Infrastructure README.md](./infra/README.md) to understand how hkfr is hosted on the cloud.
 
-## Develop on cloud
+We use **Terraform** as our Infrastructure as Code (IaC) tool to manage and provision our Google Cloud Platform resources. Terraform allows us to:
+
+* **Version Control Infrastructure:** All infrastructure configurations are stored in code, enabling version control, code review, and change tracking
+* **Consistency & Reproducibility:** Infrastructure can be consistently deployed across different environments (development, staging, production)
+* **Automated Resource Management:** Terraform automatically handles resource dependencies and ensures proper provisioning order
+* **State Management:** Terraform maintains the current state of our infrastructure, making it easy to track changes and rollback if needed
+* **Collaboration:** Team members can review infrastructure changes through pull requests before applying them
+
+Our Terraform configurations are organized in the `infra/` directory and use Terragrunt for managing multiple environments and reducing code duplication.
+
+### Release Engineering
+
+We leverge **Github Actions** for automated testing and **ArgoCD** for a GitOps-based automated deployment approach. 
+
+#### Continuous Integration (CI) - Github Actions
+- **Trigger:** Pipeline runs automatically on every push to main branch and pull request
+- **Build Process:** 
+  - Builds Docker images for all services
+  - Runs unit tests and integration tests
+  - Performs code quality checks (linting, security scanning)
+  - Pushes images to Google Container Registry (GCR)
+- **Quality Gates:** Pipeline fails if tests fail or code quality checks don't pass
+
+#### Continuous Deployment (CD) - ArgoCD
+- **ArgoCD Integration:** After successful CI, ArgoCD automatically detects new image versions
+- **Deployment Strategy:** Uses rolling updates to ensure zero-downtime deployments
+- **Environment Management:** Separate ArgoCD applications for different environments (testing, staging, production)
+
+### ArgoCD Deployment Management
+
+**ArgoCD** serves as our GitOps deployment tool, managing application deployments in our GKE cluster:
+
+#### Key Features
+- **GitOps Workflow:** ArgoCD continuously monitors our Git repository for changes to Kubernetes manifests
+- **Automatic Sync:** When new commits are pushed to the main branch, ArgoCD automatically syncs the changes to the cluster
+- **Rollback Capability:** Easy rollback to previous versions if issues arise
+- **Health Monitoring:** Real-time monitoring of application health and deployment status
+
+#### Deployment Process
+1. **Code Push:** Developer pushes code to main branch
+2. **CI Pipeline:** GitHub Actions builds and tests the code, pushes new Docker images
+3. **ArgoCD Detection:** ArgoCD detects new image tags in Kubernetes manifests
+4. **Automatic Deployment:** ArgoCD applies changes to the cluster using rolling updates
+5. **Health Check:** ArgoCD monitors deployment health and provides status feedback
+
+#### Access and Management
+- **Web UI:** Access ArgoCD dashboard at https://argocd.hkfr.live
+- **Credentials:** Contact Zhen Yuan (@zhenyuan1001) for admin access
+- **Application Management:** Create, update, and monitor applications through the web interface
+- **Sync Policies:** Configure automatic or manual sync based on deployment requirements
+
+This GitOps approach ensures consistent, auditable, and reliable deployments while maintaining full control over the deployment process.
+
+ 
+## Development requirements and Github Workflow (Work in progress)
+
+### Build and Run Application Locally
+
+TODO: Instruction to run HKFR locally
+
+### Build and Run Application on Google Cloud
 
 **Please follow instruction in [develop-on-cloud.md](./develop-on-cloud.md) to understand how hkfr is deployed to cloud.**
 
@@ -89,10 +169,6 @@ terragrunt run-all plan && terragrunt run-all apply
 
 For details after resource provision, please check [develop-on-cloud.md](./develop-on-cloud.md)
 
-### Github Workflow
-
-### Deployment Instructions
-
 We use **ArgoCD** to manage application deployment. ArgoCD is deployed in our GKE cluster and is public accessible via following link:
 
 https://argocd.hkfr.live
@@ -101,6 +177,10 @@ To login, use `admin` as username. Ask Zhen Yuan (@zhenyuan1001) on discord for 
 
 Once inside, you can create application and deploy it into our cluster.
 
+
+### Github Workflow
+
+TODO: Github Workflow, Github Actions CICD
 
 ## Coding Standards and Guidelines
  Keep this section brief, a maximum of 2-3 lines. You would want to read through this [article](https://www.geeksforgeeks.org/coding-standards-and-guidelines/) to get more context about what this section is for before attempting to answer.
