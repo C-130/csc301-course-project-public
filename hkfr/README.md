@@ -1,37 +1,22 @@
-# 1. Install PostgreSQL (Windows installer)
-# 2. Install Node.js (from nodejs.org)
+# Hong Kong Report Writing Software
 
+This is a software for Hong Kong-based enterprises to generate annual financial reports, which are statutorily required. It was created as a project assignment for CSC301 at the University of Toronto.
 
-On a terminal run:
-# 3. Create Postgres role & database
-psql -U postgres
-# → (enter postgres password)
-CREATE ROLE user WITH LOGIN PASSWORD 'password';
-CREATE DATABASE mydb OWNER agent;
-ALTER ROLE agent CREATEDB;
-\q
+## Installation Instructions
 
-# 4. Copy & edit .env
-cp .env.example .env
-# → open .env and set:
-#    DATABASE_URL="postgresql://user:password@localhost:5432/mydb?schema=public" 
-same user password as when u created role
-#    ACCESS_SECRET="secret_key_1" 
-#    REFRESH_SECRET="secret_key_2"
-#    SALT_ROUNDS=10
-#    ACCESS_TOKEN_EXPIRY=15m
-#    REFRESH_TOKEN_EXPIRY=7d
+1. Install Node.js using the [instructions](https://nodejs.org/en).
+2. Copy `.env.example` to `.env`, and edit with a Mongo server URL, as well as selected secret keys for encryption.
+3. Install dependencies with `npm install`.
+4. Start next.js with `npm run dev`, and open the app at <http://localhost:3000>.
 
-# 5. Install Node dependencies
-npm install
+## Use
 
-# 6. Run Prisma migrations
-npx prisma migrate dev
+Users must first register an account, upon which they are directed to a list of created documents, which they can then edit by clicking on any specific document. Info on collaboration will be added here as it is implemented.
 
-# 7. Start Next.js
-npm run dev
-# → open http://localhost:3000
+## Git Workflow
 
-# 8. (Optional) View data in Prisma Studio
-npx prisma studio
-# → opens http://localhost:5555
+The main branch of the project was protected, and each pull request required review from another team member, which limited catastrophic errors and reverts in our code.
+
+## License
+
+The project is licensed MIT. We chose the license as it is relatively simple while still asserting our copyright over the code.
