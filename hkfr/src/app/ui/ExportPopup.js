@@ -21,7 +21,7 @@ export default function ExportPopup({ open, onClose }) {
       }, 250); // match fade-out duration
       return () => clearTimeout(timeout);
     }
-  }, [open]);
+  }, [open,isVisible]);
 
   if (!isVisible) return null;
 
