@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useRef, useState, useEffect } from "react";
+import ExportPopup from '../ui/ExportPopup';
 
 const toolbarIcons = [
   { icon: "editor_undo.svg", command: "undo" },
@@ -34,6 +35,7 @@ export default function EditorPage() {
   const [collaborator, setCollaborator] = useState("");
   const [role, setRole] = useState("Editor");
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [exportPopupOpen, setExportPopupOpen] = useState(false);
 
   useEffect(() => {
     const handleSelectionChange = () => {
@@ -72,6 +74,17 @@ export default function EditorPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center py-8 px-4 relative">
+      {/* Export Button */}
+      <button
+        className="absolute top-8 left-8 z-40 flex items-center gap-2 bg-green-100 hover:bg-green-200 text-green-800 font-semibold px-5 py-2 rounded-lg shadow"
+        onClick={() => setExportPopupOpen(true)}
+        style={{ fontSize: '18px' }}
+      >
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M12 16V4M12 16l-4-4m4 4l4-4" stroke="#388e3c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><rect x="4" y="16" width="16" height="4" rx="2" fill="#388e3c"/></svg>
+        Export
+      </button>
+      {/* Export Popup Overlay */}
+      <ExportPopup open={exportPopupOpen} onClose={() => setExportPopupOpen(false)} />
       {/* Toolbar */}
       <div className="flex gap-4 mb-8 border-b pb-4 w-full max-w-3xl justify-center">
         {toolbarIcons.map((item) => (
