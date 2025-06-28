@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
-import { prisma } from "@/utils/db";
+import { database } from "@/utils/db";
 
 export async function GET(request) {
     const token = request.cookies.get("token")?.value;
@@ -18,9 +18,8 @@ export async function GET(request) {
     }
 
     try {
-        const user = await prisma.user.findUnique({
-            where: { email: decoded.email },
-        });
+        const users = database.collection("users");
+        const user = await users.findOne({ email: decoded.email });
 
         if (!user) {
             return NextResponse.json({ error: "User does not exist" },{
@@ -67,10 +66,8 @@ export async function PATCH(request) {
         const body = await request.json();
         const { firstName, lastName, profilePicture, phone } = body;
 
-        const updatedUser = await prisma.user.update({
-            where: { email: decoded.email },
-            data: { firstName, lastName, profilePicture, phone },
-        });
+        const users = database.collection("users");
+        const updatedUser = await  users.updateOne({ email: decoded.email }, { $set: { firstName: firstName, lastName: lastName, profilePicture: profilePicture, phone: phone } })
 
         return NextResponse.json({
             firstName: updatedUser.firstName,

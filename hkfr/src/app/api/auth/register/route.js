@@ -9,6 +9,13 @@ export async function POST(request) {
     const body = await request.json();
     console.log("received body:", body);
 
+    const { email, password, firstName, lastName, role = "USER" } = body;
+    if (!email || !password || !firstName || !lastName) {
+      return NextResponse.json(
+        { error: "email, password, firstName, and lastName are required" },
+        { status: 400 }
+      );
+    }
     const users = database.collection('users');
     const emailExists = await users.findOne({ email: email });
     if (emailExists) {
@@ -25,7 +32,9 @@ export async function POST(request) {
             password: hashedPassword,
             firstName: firstName,
             lastName: lastName,
-            role: role
+            role: role,
+            profilePicture: "",
+            phone: "",
         });
     console.log("user added to database", user);
 
