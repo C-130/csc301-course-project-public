@@ -1,7 +1,7 @@
 // app/api/auth/register/route.js
 import { NextResponse } from "next/server";
 import { hashPassword } from "@/utils/auth";
-import { prisma } from "@/utils/db";
+import { database } from "@/utils/db";
 
 export async function POST(request) {
   try {
@@ -16,8 +16,8 @@ export async function POST(request) {
         { status: 400 }
       );
     }
-
-    const emailExists = await prisma.user.findUnique({ where: { email } });
+    const users = database.collection('users');
+    const emailExists = await users.findOne({ email: email });
     if (emailExists) {
       return NextResponse.json(
         { error: "Email already exists" },
@@ -27,10 +27,16 @@ export async function POST(request) {
 
     console.log("reached hash password");
     const hashedPassword = hashPassword(password);
-    const user = await prisma.user.create({
-      data: { email, password: hashedPassword, firstName, lastName, role },
-    });
-    console.log("user added to prisma:", user);
+    const user = await users.insertOne({
+            email: email,
+            password: hashedPassword,
+            firstName: firstName,
+            lastName: lastName,
+            role: role,
+            profilePicture: "",
+            phone: "",
+        });
+    console.log("user added to database", user);
 
     return NextResponse.json({ user }, { status: 201 });
   } catch (error) {

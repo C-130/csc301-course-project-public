@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
+
 import ReportPopup from "../ReportPopup";
 
 export default function DashboardPage() {
   const router = useRouter();
   const [documents, setDocuments] = useState([]);
+
   const [showReportPopup, setShowReportPopup] = useState(false);
 
   // TODO: replace with real API call
@@ -50,6 +52,7 @@ export default function DashboardPage() {
       <main className="container mx-auto py-10 px-6">
         {/* New Document Box */}
         <div className="mb-8">
+
           <NewDocumentButton />
           <ReportPopup open={showReportPopup} onClose={() => setShowReportPopup(false)} />
         </div>
@@ -77,7 +80,7 @@ export default function DashboardPage() {
       </main>
     </div>
   );
-}
+
 
 function NewDocumentButton() {
   const [showReportPopup, setShowReportPopup] = useState(false);
