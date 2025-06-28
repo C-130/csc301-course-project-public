@@ -1,3 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+const { MongoClient } = require("mongodb");
 
-export const prisma = new PrismaClient();
+const mongo = new MongoClient(process.env.MONGO);
+export const database = mongo.db(process.env.DATABASE);

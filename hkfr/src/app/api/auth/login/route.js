@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/utils/db";
+import { database } from "@/utils/db";
 import { generateToken, comparePassword, getTokenExpiry } from "@/utils/auth";
 
 export async function POST(request) {
@@ -26,9 +26,8 @@ export async function POST(request) {
             return response;
         }
 
-        const user = await prisma.user.findUnique({
-            where: { email: email },
-        });
+        const users = database.collection('users');
+        const user = await users.findOne({ email: email });
 
         if (!user) {
             return NextResponse.json({ error: "User with this email does not exist" },{
@@ -46,7 +45,7 @@ export async function POST(request) {
         }
 
         const payload = {
-            id: user.id,
+            id: user._id,
             email: user.email,
             role: user.role,
             expiresAt: Math.floor(Date.now() / 1000) + getTokenExpiry(true),
