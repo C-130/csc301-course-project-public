@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
 
+
 export async function GET(request) {
     const token = request.cookies.get("token")?.value;
     if (!token) {
@@ -20,6 +21,7 @@ export async function GET(request) {
     try {
         const users = database.collection("users");
         const user = await users.findOne({ email: decoded.email });
+
 
         if (!user) {
             return NextResponse.json({ error: "User does not exist" },{
