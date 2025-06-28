@@ -1,21 +1,52 @@
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import exportPdf from '../../../public/export_pdf_symbol.svg';
 import exportDocx from '../../../public/export_docx_symbol.svg';
 import exportFullEllipse from '../../../public/export_full_ellipse.svg';
 import exportHalfEllipse from '../../../public/export_half_ellipse.svg';
 
 export default function ExportPopup({ open, onClose }) {
-  if (!open) return null;
+  const [isVisible, setIsVisible] = useState(open);
+  const [isClosing, setIsClosing] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setIsVisible(true);
+      setIsClosing(false);
+    } else if (isVisible) {
+      setIsClosing(true);
+      const timeout = setTimeout(() => {
+        setIsVisible(false);
+        setIsClosing(false);
+      }, 250); // match fade-out duration
+      return () => clearTimeout(timeout);
+    }
+  }, [open]);
+
+  if (!isVisible) return null;
+
+  const handleClose = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      setIsVisible(false);
+      setIsClosing(false);
+      onClose();
+    }, 250); // match fade-out duration
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-      <div className="relative bg-white rounded-2xl shadow-2xl p-10 w-[900px] max-w-full min-h-[500px] flex flex-col items-center overflow-hidden pointer-events-auto">
+      <div className={
+        "relative bg-white rounded-2xl shadow-2xl p-10 w-[900px] max-w-full min-h-[500px] flex flex-col items-center overflow-hidden pointer-events-auto " +
+        (isClosing ? "popup-animate-out" : "popup-animate-in")
+      }>
         {/* Background SVG ellipses */}
         <Image src={exportFullEllipse} alt="ellipse" width={70} height={70} className="absolute top-10 left-15 opacity-80 pointer-events-none" style={{zIndex:0}} />
         <Image src={exportHalfEllipse} alt="ellipse" width={70} height={70} className="absolute top-0 left-150 opacity-70 pointer-events-none" style={{zIndex:0}} />
         {/* Top right close button */}
         <button
           className="absolute top-6 right-6 p-2 hover:bg-gray-200 rounded-full z-10"
-          onClick={onClose}
+          onClick={handleClose}
         >
           <Image src="/editor_close.svg" alt="Close" width={28} height={28} />
         </button>
