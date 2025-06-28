@@ -80,7 +80,7 @@ export default function DashboardPage() {
       </main>
     </div>
   );
-
+}
 
 function NewDocumentButton() {
   const [showReportPopup, setShowReportPopup] = useState(false);
