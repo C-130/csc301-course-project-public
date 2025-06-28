@@ -2,10 +2,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
+import ReportPopup from "../ReportPopup";
 
 export default function DashboardPage() {
   const router = useRouter();
   const [documents, setDocuments] = useState([]);
+  const [showReportPopup, setShowReportPopup] = useState(false);
 
   // TODO: replace with real API call
   useEffect(() => {
@@ -48,11 +50,8 @@ export default function DashboardPage() {
       <main className="container mx-auto py-10 px-6">
         {/* New Document Box */}
         <div className="mb-8">
-          <Link href="/editor">
-            <div className="p-6 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-500 cursor-pointer">
-              <span className="text-gray-600 font-medium">+ Create New Document</span>
-            </div>
-          </Link>
+          <NewDocumentButton />
+          <ReportPopup open={showReportPopup} onClose={() => setShowReportPopup(false)} />
         </div>
 
         {/* List of Old Documents */}
@@ -77,5 +76,25 @@ export default function DashboardPage() {
         </section>
       </main>
     </div>
+  );
+}
+
+function NewDocumentButton() {
+  const [showReportPopup, setShowReportPopup] = useState(false);
+  const router = useRouter();
+  const handleBlankClick = () => {
+    setShowReportPopup(false);
+    router.push('/editor');
+  };
+  return (
+    <>
+      <button
+        className="p-6 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-500 cursor-pointer w-full"
+        onClick={() => setShowReportPopup(true)}
+      >
+        <span className="text-gray-600 font-medium">+ Create New Document</span>
+      </button>
+      <ReportPopup open={showReportPopup} onClose={() => setShowReportPopup(false)} onBlankClick={handleBlankClick} />
+    </>
   );
 }
