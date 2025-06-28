@@ -1,0 +1,53 @@
+import Image from "next/image";
+import reportBlank from '../../../public/report_blank_icon.svg';
+import reportTemplates from '../../../public/report_templates_icon.svg';
+import reportUpload from '../../../public/report_upload_icon.svg';
+
+export default function ReportPopup({ open, onClose, onBlankClick }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
+      <div className="relative bg-white rounded-2xl shadow-2xl p-10 w-[900px] max-w-full min-h-[500px] flex flex-col items-center overflow-hidden pointer-events-auto">
+        {/* Decorative circles */}
+        <div className="absolute top-[-40px] right-[-40px] w-[100px] h-[100px] bg-green-200 rounded-full opacity-60 z-0"></div>
+        <div className="absolute top-[-30px] left-[-30px] w-[70px] h-[70px] bg-green-300 rounded-full opacity-50 z-0"></div>
+        {/* Top right close button */}
+        <button
+          className="absolute top-6 right-6 p-2 hover:bg-gray-200 rounded-full z-10"
+          onClick={onClose}
+        >
+          <Image src="/editor_close.svg" alt="Close" width={28} height={28} />
+        </button>
+        {/* Title and subtitle */}
+        <h1 className="text-5xl font-bold text-gray-800 mb-2 mt-6" style={{fontFamily:'Inter, Arial, Helvetica, sans-serif'}}>Let&apos;s get you started...</h1>
+        <div className="w-full border-b-5 my-4" style={{borderBottomColor: '#43A046', borderBottomWidth: '3px', borderStyle: 'solid'}}></div>
+        <p className="text-lg text-gray-500 mb-10">Whether you&apos;re starting from scratch or with a completed report, we&apos;ve got you covered!</p>
+        {/* Report options */}
+        <div className="flex gap-8 w-full justify-center z-10">
+          {/* Blank */}
+          <button
+            className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer border-0 outline-none"
+            onClick={onBlankClick}
+            type="button"
+          >
+            <Image src={reportBlank} alt="Blank" width={60} height={60} className="mb-4" />
+            <span className="text-2xl font-bold text-gray-800 mb-2">Blank</span>
+            <span className="text-gray-400 text-base">Start from a blank report</span>
+          </button>
+          {/* Templates */}
+          <div className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer">
+            <Image src={reportTemplates} alt="Templates" width={60} height={60} className="mb-4" />
+            <span className="text-2xl font-bold text-gray-800 mb-2">Templates</span>
+            <span className="text-gray-400 text-base">Pick from an assortment of starter templates</span>
+          </div>
+          {/* Upload */}
+          <div className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer">
+            <Image src={reportUpload} alt="Upload" width={60} height={60} className="mb-4" />
+            <span className="text-2xl font-bold text-gray-800 mb-2">Upload</span>
+            <span className="text-gray-400 text-base">Upload your own report in PDF, DOCX</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+} 
