@@ -35,7 +35,7 @@ export default function DashboardPage() {
           </Link>
           <div className="flex items-center gap-4">
             <Link href="/ui/dashboard/profile">
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-md">
+              <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
                 Edit Profile
               </button>
             </Link>
@@ -64,12 +64,24 @@ export default function DashboardPage() {
             <ul className="space-y-4">
               {documents.map(doc => (
                 <li key={doc.id}>
-                  <Link href={`/ui/dashboard/document/${doc.id}`}>               
-                    <div className="p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition">
-                      <h3 className="text-lg font-medium text-gray-800">{doc.title}</h3>
+                  <div className="flex justify-between items-center p-4 bg-white round-lg shadow-sm">
+                    <div>
+                      <Link href={`/ui/dashboard/document/${doc.id}`}>
+                        <h3 className="text-lg font-medium text-gray-800">{doc.title}</h3>
+                      </Link>
                       <p className="text-sm text-gray-500">Created on {doc.createdAt.toLocaleDateString()}</p>
                     </div>
-                  </Link>
+                    <button 
+                      className="p-2 hover:bg-red-100 rounded"
+                      aria-label="Delete document"
+                    >
+                      <img 
+                        src="/dashboard_delete.svg" 
+                        alt="Delete" 
+                        className="w-5 h-5"
+                      />
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -77,6 +89,9 @@ export default function DashboardPage() {
             <p className="text-gray-500">You have no documents yet.</p>
           )}
         </section>
+        <button className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+          Upload File
+        </button>
       </main>
     </div>
   );
