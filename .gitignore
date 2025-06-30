@@ -1,6 +1,6 @@
 hkfr/node_modules/
 hkfr/.next/
-hkfr/.env
+hkfr/.env.local
 
 # Terraform
 # terragrunt cache directories

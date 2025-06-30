@@ -41,7 +41,8 @@ resource "kubernetes_manifest" "certificate" {
       "duration" = "2160h",
       "renewBefore" = "360h",
       "dnsNames" = [
-        "*.${var.domain}"
+        "*.${var.domain}",
+        "hkfr.live"
       ],
       "commonName" = "*.${var.domain}",
       "issuerRef" = {
