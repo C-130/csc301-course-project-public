@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import path from "path";
-import { writeFile } from "fs/promises";
+import { writeFile, rm } from "fs/promises";
 import { database } from "@/utils/db";
 
 export async function POST(request) {
@@ -61,7 +61,12 @@ export async function DELETE(request) {
     try {
         const documents = database.collection('documents');
         const filename = request.body.filename;
-        const toDelete = documents.findOne({ filename: filename, uploaderEmail: decoded.email });
+        const toDelete = documents.findOneAndDelete({ filename: filename, uploaderEmail: decoded.email });
+        if (!toDelete) {
+            return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
+        }
+        await rm(toDelete.filePath);
+        return NextResponse.json({ toDelete }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error" }, {
             status: 500,
