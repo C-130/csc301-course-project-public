@@ -34,6 +34,7 @@ export async function POST(request) {
             filePath: filePath,
             fileSize: file.size,
             uploaderEmail: decoded.email,
+            usage: "resource",
             createdAt: new Date(),
         });
         return NextResponse.json({ newDoc }, {status: 201});
@@ -46,5 +47,25 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
-    
+    const token = request.cookies.get('token')?.value;
+    if (!token) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const decoded = verifyToken(token, true);
+    if (!decoded) {
+        return NextResponse.json({ error: "Invalid token" }, { status: 403 });
+    }
+    if (decoded.role !== "USER") {
+        return NextResponse.json({ error: "Access Denied" }, { status: 403 });
+    }
+    try {
+        const documents = database.collection('documents');
+        const filename = request.body.filename;
+        const toDelete = documents.findOne({ filename: filename, uploaderEmail: decoded.email });
+    } catch (error) {
+        return NextResponse.json({ error: "Internal Server Error" }, {
+            status: 500,
+            headers: { "Content-Type": "application/json" }
+        });
+    }
 }
