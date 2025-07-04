@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import path from "path";
-import { writeFile } from "fs/promises";
+import fs from "fs";
 import { database } from "@/utils/db";
 
 export async function POST(request) {
@@ -28,9 +28,15 @@ export async function POST(request) {
         if (fileExist) {
             return NextResponse.json({ error: "Filename already exists" }, { status: 409 });
         }
-        const filePath = path.join(process.cwd(), process.env.UPLOAD_DIR + file.name);
+        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, decoded.id);
+        try {
+            await fs.promises.access(userUploadDir, fs.constants.F_OK);
+        } catch {
+            await fs.promises.mkdir(userUploadDir, { recursive: true });
+        }
+        const filePath = path.join(userUploadDir, file.name);
         const buffer = Buffer.from(await file.arrayBuffer());
-        await writeFile(filePath, buffer);
+        await fs.promises.writeFile(filePath, buffer);
         const newDoc = await documents.insertOne({
             filename: file.name,
             filePath: filePath,

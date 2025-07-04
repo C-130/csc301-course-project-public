@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { database } from "@/utils/db";
-import { generateToken, comparePassword, getTokenExpiry } from "@/utils/auth";
+import { isProd, generateToken, comparePassword, getTokenExpiry } from "@/utils/auth";
 
 export async function POST(request) {
     try {
@@ -17,11 +17,11 @@ export async function POST(request) {
             // Clear cookies
             response.headers.set(
                 "Set-Cookie",
-                `token=; HttpOnly; Path=/; Max-Age=0; Secure`
+                `token=; HttpOnly; Path=/; Max-Age=0;${isProd ? ' Secure;' : ''}`
             );
             response.headers.append(
                 "Set-Cookie",
-                `refresh_token=; HttpOnly; Path=/; Max-Age=0; Secure`
+                `refresh_token=; HttpOnly; Path=/; Max-Age=0;${isProd ? ' Secure;' : ''}`
             );
             return response;
         }
@@ -53,19 +53,19 @@ export async function POST(request) {
         
         const accessToken = generateToken(payload, true);
         const refreshToken = generateToken(payload, false);
-        
+
         const response = NextResponse.json({
             status: 200,
             headers: { "Content-Type": "application/json" },
         });
         response.headers.set(
             "Set-Cookie",
-            `token=${accessToken}; HttpOnly; Path=/; Max-Age=${getTokenExpiry(true)}; Secure`
+            `token=${accessToken}; HttpOnly; Path=/; Max-Age=${getTokenExpiry(true)};${isProd ? ' Secure;' : ''}`
         );
 
         response.headers.append(
             "Set-Cookie",
-            `refresh_token=${refreshToken}; HttpOnly; Path=/; Max-Age=${getTokenExpiry(false)}; Secure`
+            `refresh_token=${refreshToken}; HttpOnly; Path=/; Max-Age=${getTokenExpiry(false)};${isProd ? ' Secure;' : ''}`
         );
 
         return response;

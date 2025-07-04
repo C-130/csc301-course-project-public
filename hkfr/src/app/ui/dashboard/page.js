@@ -11,7 +11,7 @@ export default function DashboardPage() {
 
   const [showReportPopup, setShowReportPopup] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
-
+  const [refreshDocs, setRefreshDocs] = useState(0);
   const [fileUpload, setFileUpload] = useState(null);
   const maxSizeMB = 10;
 
@@ -24,22 +24,23 @@ export default function DashboardPage() {
   //   ]);
   // }, []);
 
-  useEffect(() => {
-    const fetchDocs = async () => {
-      const response = await fetch("/api/manage_files/get_documents", {
-        method: "GET",
-        credentials: "include"
-      });
-      if (!response.ok) {
-        const errorMsg = await response.json().then(body => body.error);
-        alert(errorMsg);
-      } else {
-        const docArray = await response.json().then(body => body.documents);
-        setDocuments(docArray);
-      }
+  const fetchDocs = async () => {
+    const response = await fetch("/api/manage_files/get_documents", {
+      method: "GET",
+      credentials: "include"
+    });
+    if (!response.ok) {
+      const errorMsg = await response.json().then(body => body.error);
+      alert(errorMsg);
+    } else {
+      const docArray = await response.json().then(body => body.documents);
+      setDocuments(docArray);
     }
+  };
+
+  useEffect(() => {
     fetchDocs();
-  }, []);
+  }, [refreshDocs]);
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
@@ -58,7 +59,7 @@ export default function DashboardPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!file) {
+    if (!fileUpload) {
       return alert("No file selected");
     }
     const data = new FormData();
@@ -72,6 +73,21 @@ export default function DashboardPage() {
     if (!response.ok) {
       const errorMsg = await response.json().then(body => body.error);
       return alert(errorMsg);
+    } else {
+      setRefreshDocs(x => x + 1);
+    }
+  };
+
+  const handleDelete = async (name) => {
+    const response = await fetch(`/api/manage_files/delete?filename=${encodeURIComponent(name)}`, {
+      method: "DELETE",
+      credentials: "include"
+    })
+    if (!response.ok) {
+      const errorMsg = await response.json().then(body => body.error);
+      return alert(errorMsg);
+    } else {
+      setRefreshDocs(x => x - 1);
     }
   }
 
@@ -119,9 +135,10 @@ export default function DashboardPage() {
                       <Link href={`/ui/dashboard/document/${doc.id}`}>
                         <h3 className="text-lg font-medium text-gray-800">{doc.filename}</h3>
                       </Link>
-                      <p className="text-sm text-gray-500">Created on {doc.createdAt.toLocaleDateString()}</p>
+                      <p className="text-sm text-gray-500">Created on {(new Date(doc.createdAt)).toLocaleDateString()}</p>
                     </div>
                     <button 
+                      onClick={() => handleDelete(doc.filename)}
                       className="p-2 hover:bg-red-100 rounded"
                       aria-label="Delete document"
                     >

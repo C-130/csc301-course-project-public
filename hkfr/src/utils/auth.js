@@ -7,6 +7,8 @@ const ACCESS_TOKEN_EXPIRY = process.env.ACCESS_TOKEN_EXPIRY;
 const REFRESH_TOKEN_EXPIRY = process.env.REFRESH_TOKEN_EXPIRY;
 const SALT_ROUNDS = parseInt(process.env.SALT_ROUNDS, 10);
 
+export const isProd = process.env.NODE_ENV === 'production';
+
 export function hashPassword(password) {
     return bcrypt.hashSync(password, SALT_ROUNDS);
 }
