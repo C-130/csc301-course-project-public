@@ -82,12 +82,30 @@ export default function DashboardPage() {
     const response = await fetch(`/api/manage_files/delete?filename=${encodeURIComponent(name)}`, {
       method: "DELETE",
       credentials: "include"
-    })
+    });
     if (!response.ok) {
       const errorMsg = await response.json().then(body => body.error);
       return alert(errorMsg);
     } else {
-      setRefreshDocs(x => x - 1);
+      setRefreshDocs(x => x + 1);
+    }
+  }
+
+  const handleDownload = async (name) => {
+    const response = await fetch(`/api/manage_files/download?filename=${encodeURIComponent(name)}`, {
+      method: "GET",
+      credentials: "include"
+    });
+    if (!response.ok) {
+      const errorMsg = await response.json().then(body => body.error);
+      return alert(errorMsg);
+    } else {
+      const blob = await response.blob();
+      const elem = document.createElement("a");
+      elem.href = URL.createObjectURL(blob);
+      elem.download = name;
+      elem.click();
+      URL.revokeObjectURL(elem.href);
     }
   }
 
@@ -137,17 +155,30 @@ export default function DashboardPage() {
                       </Link>
                       <p className="text-sm text-gray-500">Created on {(new Date(doc.createdAt)).toLocaleDateString()}</p>
                     </div>
-                    <button 
-                      onClick={() => handleDelete(doc.filename)}
-                      className="p-2 hover:bg-red-100 rounded"
-                      aria-label="Delete document"
-                    >
-                      <img 
-                        src="/dashboard_delete.svg" 
-                        alt="Delete" 
-                        className="w-5 h-5"
-                      />
-                    </button>
+                    <div>
+                      <button
+                        onClick={() => handleDownload(doc.filename)}
+                        className="p-2 hover:bg-blue-100 rounded"
+                        aria-label="Download document"
+                      >
+                        <img
+                          src="/dashboard_download.svg"
+                          alt="Download"
+                          className="w-5 h-5"
+                        />
+                      </button>
+                      <button 
+                        onClick={() => handleDelete(doc.filename)}
+                        className="p-2 hover:bg-red-100 rounded"
+                        aria-label="Delete document"
+                      >
+                        <img 
+                          src="/dashboard_delete.svg" 
+                          alt="Delete" 
+                          className="w-5 h-5"
+                        />
+                      </button>
+                    </div>
                   </div>
                 </li>
               ))}

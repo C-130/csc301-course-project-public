@@ -19,7 +19,7 @@ export async function DELETE(request) {
         const documents = database.collection('documents');
         const { searchParams } = new URL(request.url);
         const filename = searchParams.get('filename');
-        const toDelete = await documents.findOneAndDelete({ filename: filename, uploaderEmail: decoded.email });
+        const toDelete = await documents.findOneAndDelete({ filename: filename, uploaderEmail: decoded.email, usage: "resource" });
         if (!toDelete) {
             return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
         }
