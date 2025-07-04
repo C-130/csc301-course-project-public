@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 
 import ReportPopup from "../ReportPopup";
+import { handleFileChange, handleSubmit, handleDownload, handleDelete } from "../fileHandlers";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -13,7 +14,6 @@ export default function DashboardPage() {
   const [showUpload, setShowUpload] = useState(false);
   const [refreshDocs, setRefreshDocs] = useState(0);
   const [fileUpload, setFileUpload] = useState(null);
-  const maxSizeMB = 10;
 
   // TODO: replace with real API call
   // useEffect(() => {
@@ -46,68 +46,6 @@ export default function DashboardPage() {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     router.push('/');
   };
-
-  const handleFileChange = (evt) => {
-    const selected = evt.target.files[0];
-    if (selected && selected.size > maxSizeMB * 1024 * 1024) {
-      alert(`File size exceeds limit (${maxSizeMB}MB).`);
-      evt.target.value = "";
-    } else {
-      setFileUpload(selected);
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!fileUpload) {
-      return alert("No file selected");
-    }
-    const data = new FormData();
-    data.append("file", fileUpload);
-    data.append("usage", "resource");
-    const response = await fetch("/api/manage_files/upload", {
-      method: "POST",
-      body: data,
-      credentials: "include"
-    });
-    if (!response.ok) {
-      const errorMsg = await response.json().then(body => body.error);
-      return alert(errorMsg);
-    } else {
-      setRefreshDocs(x => x + 1);
-    }
-  };
-
-  const handleDelete = async (name) => {
-    const response = await fetch(`/api/manage_files/delete?filename=${encodeURIComponent(name)}`, {
-      method: "DELETE",
-      credentials: "include"
-    });
-    if (!response.ok) {
-      const errorMsg = await response.json().then(body => body.error);
-      return alert(errorMsg);
-    } else {
-      setRefreshDocs(x => x + 1);
-    }
-  }
-
-  const handleDownload = async (name) => {
-    const response = await fetch(`/api/manage_files/download?filename=${encodeURIComponent(name)}`, {
-      method: "GET",
-      credentials: "include"
-    });
-    if (!response.ok) {
-      const errorMsg = await response.json().then(body => body.error);
-      return alert(errorMsg);
-    } else {
-      const blob = await response.blob();
-      const elem = document.createElement("a");
-      elem.href = URL.createObjectURL(blob);
-      elem.download = name;
-      elem.click();
-      URL.revokeObjectURL(elem.href);
-    }
-  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -168,7 +106,7 @@ export default function DashboardPage() {
                         />
                       </button>
                       <button 
-                        onClick={() => handleDelete(doc.filename)}
+                        onClick={() => handleDelete(doc.filename, () => setRefreshDocs(x => x + 1))}
                         className="p-2 hover:bg-red-100 rounded"
                         aria-label="Delete document"
                       >
@@ -195,14 +133,14 @@ export default function DashboardPage() {
         </button>
         {showUpload && (
           <form
-            onSubmit={handleSubmit}
+            onSubmit={evt => handleSubmit(evt, fileUpload, "resource", () => setRefreshDocs(x => x + 1))}
             encType="multipart/form-data"
           >
             <input 
               className="w-full mt-4 text-gray-900 font-medium text-sm bg-white border file:cursor-pointer cursor-pointer file:border-0 file:py-2 file:px-4 file:mr-4 file:bg-blue-600 file:hover:bg-blue-700 file:text-white rounded"
               type="file"
               name="file" 
-              onChange={handleFileChange}
+              onChange={evt => handleFileChange(evt, {maxSizeMB: 10}, setFileUpload)}
             />
             <button
               type="submit" 
@@ -212,7 +150,10 @@ export default function DashboardPage() {
             </button><br></br>
             <button
               className="mt-4 px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500 transition" 
-              onClick={() => setShowUpload(false)}
+              onClick={() => {
+                setShowUpload(false);
+                setFileUpload(null);
+              }}
             >
               Finish
             </button>
