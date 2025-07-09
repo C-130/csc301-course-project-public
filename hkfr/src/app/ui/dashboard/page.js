@@ -4,16 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 
 import ReportPopup from "../ReportPopup";
-import { handleFileChange, handleSubmit, handleDownload, handleDelete } from "../fileHandlers";
+import { handleDownload, handleDelete } from "../fileHandlers";
 
 export default function DashboardPage() {
   const router = useRouter();
   const [documents, setDocuments] = useState([]);
 
   const [showReportPopup, setShowReportPopup] = useState(false);
-  const [showUpload, setShowUpload] = useState(false);
   const [refreshDocs, setRefreshDocs] = useState(0);
-  const [fileUpload, setFileUpload] = useState(null);
 
   // TODO: replace with real API call
   // useEffect(() => {
@@ -75,8 +73,16 @@ export default function DashboardPage() {
         {/* New Document Box */}
         <div className="mb-8">
 
-          <NewDocumentButton />
-          <ReportPopup open={showReportPopup} onClose={() => setShowReportPopup(false)} />
+          <NewDocumentButton onShowReport={() => setShowReportPopup(true)} />
+          <ReportPopup 
+            open={showReportPopup} 
+            onClose={() => setShowReportPopup(false)} 
+            onBlankClick={() => {
+              setShowReportPopup(false);
+              router.push('/editor');
+            }}
+            onUploadSuccess={() => setRefreshDocs(x => x + 1)}
+          />
         </div>
 
         {/* List of Old Documents */}
@@ -125,61 +131,18 @@ export default function DashboardPage() {
             <p className="text-gray-500">You have no documents yet.</p>
           )}
         </section>
-        <button 
-          className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition" 
-          onClick={() => setShowUpload(true)}
-        >
-          Upload File
-        </button>
-        {showUpload && (
-          <form
-            onSubmit={evt => handleSubmit(evt, fileUpload, "resource", () => setRefreshDocs(x => x + 1))}
-            encType="multipart/form-data"
-          >
-            <input 
-              className="w-full mt-4 text-gray-900 font-medium text-sm bg-white border file:cursor-pointer cursor-pointer file:border-0 file:py-2 file:px-4 file:mr-4 file:bg-blue-600 file:hover:bg-blue-700 file:text-white rounded"
-              type="file"
-              name="file" 
-              onChange={evt => handleFileChange(evt, {maxSizeMB: 10}, setFileUpload)}
-            />
-            <button
-              type="submit" 
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
-            >
-              Submit
-            </button><br></br>
-            <button
-              className="mt-4 px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500 transition" 
-              onClick={() => {
-                setShowUpload(false);
-                setFileUpload(null);
-              }}
-            >
-              Finish
-            </button>
-          </form>
-        )}
       </main>
     </div>
   );
 }
 
-function NewDocumentButton() {
-  const [showReportPopup, setShowReportPopup] = useState(false);
-  const router = useRouter();
-  const handleBlankClick = () => {
-    setShowReportPopup(false);
-    router.push('/editor');
-  };
+function NewDocumentButton({ onShowReport }) {
   return (
-    <>
-      <button
-        className="p-6 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-500 cursor-pointer w-full"
-        onClick={() => setShowReportPopup(true)}
-      >
-        <span className="text-gray-600 font-medium">+ Create New Document</span>
-      </button>
-      <ReportPopup open={showReportPopup} onClose={() => setShowReportPopup(false)} onBlankClick={handleBlankClick} />
-    </>
+    <button
+      className="p-6 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-500 cursor-pointer w-full"
+      onClick={onShowReport}
+    >
+      <span className="text-gray-600 font-medium">+ Create New Document</span>
+    </button>
   );
 }

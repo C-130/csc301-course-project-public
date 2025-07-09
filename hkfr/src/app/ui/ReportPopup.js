@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import reportBlank from '../../../public/report_blank_icon.svg';
 import reportTemplates from '../../../public/report_templates_icon.svg';
 import reportUpload from '../../../public/report_upload_icon.svg';
+import { handleFileChange, handleSubmit } from "./fileHandlers";
 
-export default function ReportPopup({ open, onClose, onBlankClick }) {
+export default function ReportPopup({ open, onClose, onBlankClick, onUploadSuccess }) {
   const [isVisible, setIsVisible] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
+  const [showUploadForm, setShowUploadForm] = useState(false);
+  const [fileUpload, setFileUpload] = useState(null);
 
   useEffect(() => {
     if (open) {
@@ -40,6 +43,31 @@ export default function ReportPopup({ open, onClose, onBlankClick }) {
       setIsClosing(false);
       onBlankClick();
     }, 250);
+  };
+
+  const handleUpload = () => {
+    setShowUploadForm(true);
+  };
+
+  const handleUploadSubmit = async (evt) => {
+    await handleSubmit(evt, fileUpload, "resource", () => {
+      setShowUploadForm(false);
+      setFileUpload(null);
+      setIsClosing(true);
+      setTimeout(() => {
+        setIsVisible(false);
+        setIsClosing(false);
+        onClose();
+        if (onUploadSuccess) {
+          onUploadSuccess();
+        }
+      }, 250);
+    });
+  };
+
+  const handleUploadCancel = () => {
+    setShowUploadForm(false);
+    setFileUpload(null);
   };
 
   return (
@@ -81,12 +109,51 @@ export default function ReportPopup({ open, onClose, onBlankClick }) {
             <span className="text-gray-400 text-base">Pick from an assortment of starter templates</span>
           </div>
           {/* Upload */}
-          <div className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer">
+          <button
+            className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer border-0 outline-none"
+            onClick={handleUpload}
+            type="button"
+          >
             <Image src={reportUpload} alt="Upload" width={60} height={60} className="mb-4" />
             <span className="text-2xl font-bold text-gray-800 mb-2">Upload</span>
             <span className="text-gray-400 text-base">Upload your own report in PDF, DOCX</span>
-          </div>
+          </button>
         </div>
+        
+        {/* Upload Form */}
+        {showUploadForm && (
+          <div className="mt-8 w-full max-w-md">
+            <form
+              onSubmit={handleUploadSubmit}
+              encType="multipart/form-data"
+              className="space-y-4"
+            >
+              <input 
+                className="w-full text-gray-900 font-medium text-sm bg-white border file:cursor-pointer cursor-pointer file:border-0 file:py-2 file:px-4 file:mr-4 file:bg-blue-600 file:hover:bg-blue-700 file:text-white rounded"
+                type="file"
+                name="file" 
+                onChange={evt => handleFileChange(evt, {maxSizeMB: 10}, setFileUpload)}
+                accept=".pdf,.docx,.doc"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="submit" 
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
+                  disabled={!fileUpload}
+                >
+                  Upload
+                </button>
+                <button
+                  type="button"
+                  className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500 transition" 
+                  onClick={handleUploadCancel}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );
