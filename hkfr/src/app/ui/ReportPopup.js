@@ -46,7 +46,7 @@ export default function ReportPopup({ open, onClose, onBlankClick, onUploadSucce
     // Create a hidden file input
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
-    fileInput.accept = '.pdf,.docx,.doc';
+    fileInput.accept = '.docx,.doc,.txt';
     fileInput.style.display = 'none';
     
     // Handle file selection
@@ -151,7 +151,7 @@ export default function ReportPopup({ open, onClose, onBlankClick, onUploadSucce
           >
             <Image src={reportUpload} alt="Upload" width={60} height={60} className="mb-4" />
             <span className="text-2xl font-bold text-gray-800 mb-2">Upload</span>
-            <span className="text-gray-400 text-base">Upload your own report in PDF, DOCX</span>
+            <span className="text-gray-400 text-base">Upload your own report in DOCX, DOC, or TXT</span>
           </button>
         </div>
       </div>

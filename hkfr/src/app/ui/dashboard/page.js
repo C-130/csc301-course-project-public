@@ -94,8 +94,8 @@ export default function DashboardPage() {
                 <li key={doc.id}>
                   <div className="flex justify-between items-center p-4 bg-white round-lg shadow-sm">
                     <div>
-                      <Link href={`/ui/dashboard/document/${doc.id}`}>
-                        <h3 className="text-lg font-medium text-gray-800">{doc.filename}</h3>
+                      <Link href={`/editor?filename=${encodeURIComponent(doc.filename)}`}>
+                        <h3 className="text-lg font-medium text-gray-800 hover:text-blue-600 transition-colors">{doc.filename}</h3>
                       </Link>
                       <p className="text-sm text-gray-500">Created on {(new Date(doc.createdAt)).toLocaleDateString()}</p>
                     </div>

@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useRef, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import ExportPopup from '../ui/ExportPopup';
 
 const toolbarIcons = [
@@ -36,6 +37,118 @@ export default function EditorPage() {
   const [role, setRole] = useState("Editor");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [exportPopupOpen, setExportPopupOpen] = useState(false);
+  const [currentDocument, setCurrentDocument] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  
+  const searchParams = useSearchParams();
+  const filename = searchParams.get('filename');
+
+  // Load document content when component mounts
+  useEffect(() => {
+    if (filename) {
+      loadDocument(filename);
+    }
+  }, [filename]);
+
+  // Auto-save functionality
+  useEffect(() => {
+    if (!hasUnsavedChanges || !currentDocument) return;
+
+    const autoSaveTimer = setTimeout(() => {
+      saveDocument();
+    }, 3000); // Auto-save after 3 seconds of inactivity
+
+    return () => clearTimeout(autoSaveTimer);
+  }, [hasUnsavedChanges, currentDocument]);
+
+  // Warn before leaving with unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
+  const loadDocument = async (docFilename) => {
+    setIsLoading(true);
+    try {
+      const response = await fetch(`/api/manage_files/get_document_content?filename=${encodeURIComponent(docFilename)}`, {
+        method: "GET",
+        credentials: "include"
+      });
+
+      if (!response.ok) {
+        const errorMsg = await response.json().then(body => body.error);
+        alert(`Error loading document: ${errorMsg}`);
+        return;
+      }
+
+      const data = await response.json();
+      setCurrentDocument({
+        filename: data.filename,
+        fileType: data.fileType,
+        content: data.content
+      });
+
+      // Set the content in the editor
+      if (editorRef.current) {
+        editorRef.current.innerHTML = data.content;
+      }
+    } catch (error) {
+      console.error("Error loading document:", error);
+      alert("Failed to load document. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const saveDocument = async () => {
+    if (!currentDocument || !editorRef.current) return;
+
+    setIsSaving(true);
+    try {
+      const content = editorRef.current.innerHTML;
+      
+      const response = await fetch("/api/manage_files/save_document", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          filename: currentDocument.filename,
+          content: content
+        })
+      });
+
+      if (!response.ok) {
+        const errorMsg = await response.json().then(body => body.error);
+        alert(`Error saving document: ${errorMsg}`);
+        return;
+      }
+
+      setHasUnsavedChanges(false);
+      console.log("Document saved successfully");
+    } catch (error) {
+      console.error("Error saving document:", error);
+      alert("Failed to save document. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleContentChange = () => {
+    if (currentDocument) {
+      setHasUnsavedChanges(true);
+    }
+  };
 
   useEffect(() => {
     const handleSelectionChange = () => {
@@ -74,17 +187,56 @@ export default function EditorPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center py-8 px-4 relative">
-      {/* Export Button */}
-      <button
-        className="absolute top-8 left-8 z-40 flex items-center gap-2 bg-green-100 hover:bg-green-200 text-green-800 font-semibold px-5 py-2 rounded-lg shadow"
-        onClick={() => setExportPopupOpen(true)}
-        style={{ fontSize: '18px' }}
-      >
-        <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M12 16V4M12 16l-4-4m4 4l4-4" stroke="#388e3c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><rect x="4" y="16" width="16" height="4" rx="2" fill="#388e3c"/></svg>
-        Export
-      </button>
+      {/* Header with document info and save button */}
+      <div className="absolute top-8 left-8 z-40 flex items-center gap-4">
+        {currentDocument && (
+          <div className="flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-lg">
+            <span className="font-semibold">Editing:</span>
+            <span>{currentDocument.filename}</span>
+            {hasUnsavedChanges && <span className="text-orange-600">•</span>}
+          </div>
+        )}
+        <button
+          className="flex items-center gap-2 bg-green-100 hover:bg-green-200 text-green-800 font-semibold px-5 py-2 rounded-lg shadow"
+          onClick={() => setExportPopupOpen(true)}
+          style={{ fontSize: '18px' }}
+        >
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M12 16V4M12 16l-4-4m4 4l4-4" stroke="#388e3c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><rect x="4" y="16" width="16" height="4" rx="2" fill="#388e3c"/></svg>
+          Export
+        </button>
+        {currentDocument && (
+          <button
+            className={`flex items-center gap-2 font-semibold px-5 py-2 rounded-lg shadow ${
+              isSaving 
+                ? 'bg-gray-100 text-gray-600' 
+                : 'bg-blue-100 hover:bg-blue-200 text-blue-800'
+            }`}
+            onClick={saveDocument}
+            disabled={isSaving}
+            style={{ fontSize: '18px' }}
+          >
+            {isSaving ? (
+              <>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600"></div>
+                Saving...
+              </>
+            ) : (
+              <>
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <polyline points="17,21 17,13 7,13 7,21" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <polyline points="7,3 7,8 15,8" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                Save
+              </>
+            )}
+          </button>
+        )}
+      </div>
+
       {/* Export Popup Overlay */}
       <ExportPopup open={exportPopupOpen} onClose={() => setExportPopupOpen(false)} />
+      
       {/* Toolbar */}
       <div className="flex gap-4 mb-8 border-b pb-4 w-full max-w-3xl justify-center">
         {toolbarIcons.map((item) => (
@@ -106,26 +258,42 @@ export default function EditorPage() {
           </button>
         ))}
       </div>
+
       {/* Editor Content */}
       <div className="flex justify-center w-full">
         <div className="bg-white rounded-lg shadow-xl p-8 w-[816px] h-[1056px] flex flex-col border border-gray-200">
-          <div
-            ref={editorRef}
-            contentEditable
-            suppressContentEditableWarning
-            className="flex-1 outline-none text-gray-800 text-base"
-            style={{ minHeight: "100%" }}
-            spellCheck={true}
-          >
-            <h1>Heading1</h1>
-            <h2>Heading2</h2>
-            <h3>Heading3</h3>
-            <h1>Heading1</h1>
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quis lobortis nisl cursus bibendum sit nulla accumsan sodales ornare. At urna viverra non suspendisse neque, lorem. Pretium condimentum pellentesque gravida id etiam sit sed arcu euismod. Rhoncus proin orci duis scelerisque molestie cursus tincidunt aliquam.</p>
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quis lobortis nisl cursus bibendum sit nulla accumsan sodales ornare. At urna viverra non suspendisse neque, lorem. Pretium condimentum pellentesque gravida id etiam sit sed arcu euismod. Rhoncus proin orci duis scelerisque molestie cursus tincidunt aliquam.</p>
-          </div>
+          {isLoading ? (
+            <div className="flex-1 flex items-center justify-center">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto mb-4"></div>
+                <p className="text-gray-600">Loading document...</p>
+              </div>
+            </div>
+          ) : (
+            <div
+              ref={editorRef}
+              contentEditable
+              suppressContentEditableWarning
+              className="flex-1 outline-none text-gray-800 text-base"
+              style={{ minHeight: "100%" }}
+              spellCheck={true}
+              onInput={handleContentChange}
+            >
+              {!currentDocument && (
+                <>
+                  <h1>Heading1</h1>
+                  <h2>Heading2</h2>
+                  <h3>Heading3</h3>
+                  <h1>Heading1</h1>
+                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quis lobortis nisl cursus bibendum sit nulla accumsan sodales ornare. At urna viverra non suspendisse neque, lorem. Pretium condimentum pellentesque gravida id etiam sit sed arcu euismod. Rhoncus proin orci duis scelerisque molestie cursus tincidunt aliquam.</p>
+                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quis lobortis nisl cursus bibendum sit nulla accumsan sodales ornare. At urna viverra non suspendisse neque, lorem. Pretium condimentum pellentesque gravida id etiam sit sed arcu euismod. Rhoncus proin orci duis scelerisque molestie cursus tincidunt aliquam.</p>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
+
       {/* Sidebar Overlay */}
       <div className="fixed inset-0 pointer-events-none flex justify-end z-50">
         <div 
@@ -145,7 +313,7 @@ export default function EditorPage() {
             className="mb-6 mt-2 text-gray-800 font-semibold"
             style={{ fontFamily: 'Inter, Arial, Helvetica, sans-serif', fontSize: '32px' }}
           >
-            Share &quot;Test Report&quot;
+            Share &quot;{currentDocument?.filename || 'Test Report'}&quot;
           </h2>
           {/* Collaborator Input */}
           <input
