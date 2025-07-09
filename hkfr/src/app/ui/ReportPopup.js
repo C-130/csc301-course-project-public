@@ -3,13 +3,10 @@ import { useEffect, useState } from "react";
 import reportBlank from '../../../public/report_blank_icon.svg';
 import reportTemplates from '../../../public/report_templates_icon.svg';
 import reportUpload from '../../../public/report_upload_icon.svg';
-import { handleFileChange, handleSubmit } from "./fileHandlers";
 
 export default function ReportPopup({ open, onClose, onBlankClick, onUploadSuccess }) {
   const [isVisible, setIsVisible] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
-  const [showUploadForm, setShowUploadForm] = useState(false);
-  const [fileUpload, setFileUpload] = useState(null);
 
   useEffect(() => {
     if (open) {
@@ -45,29 +42,67 @@ export default function ReportPopup({ open, onClose, onBlankClick, onUploadSucce
     }, 250);
   };
 
-  const handleUpload = () => {
-    setShowUploadForm(true);
-  };
-
-  const handleUploadSubmit = async (evt) => {
-    await handleSubmit(evt, fileUpload, "resource", () => {
-      setShowUploadForm(false);
-      setFileUpload(null);
-      setIsClosing(true);
-      setTimeout(() => {
-        setIsVisible(false);
-        setIsClosing(false);
-        onClose();
-        if (onUploadSuccess) {
-          onUploadSuccess();
+  const handleUpload = async () => {
+    // Create a hidden file input
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.pdf,.docx,.doc';
+    fileInput.style.display = 'none';
+    
+    // Handle file selection
+    fileInput.onchange = async (evt) => {
+      const file = evt.target.files[0];
+      if (file) {
+        // Validate file size (10MB limit)
+        if (file.size > 10 * 1024 * 1024) {
+          alert('File size exceeds limit. Max size allowed: 10MB.');
+          return;
         }
-      }, 250);
-    });
-  };
-
-  const handleUploadCancel = () => {
-    setShowUploadForm(false);
-    setFileUpload(null);
+        
+        // Create form data and submit
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('usage', 'resource');
+        
+        try {
+          const response = await fetch("/api/manage_files/upload", {
+            method: "POST",
+            body: formData,
+            credentials: "include"
+          });
+          
+          if (!response.ok) {
+            const errorMsg = await response.json().then(body => body.error);
+            alert(errorMsg);
+          } else {
+            // Close popup and refresh documents
+            setIsClosing(true);
+            setTimeout(() => {
+              setIsVisible(false);
+              setIsClosing(false);
+              onClose();
+              if (onUploadSuccess) {
+                onUploadSuccess();
+              }
+            }, 250);
+          }
+        } catch (error) {
+          alert('Upload failed. Please try again.');
+        }
+      }
+      
+      // Clean up the file input
+      document.body.removeChild(fileInput);
+    };
+    
+    // Handle cancellation
+    fileInput.oncancel = () => {
+      document.body.removeChild(fileInput);
+    };
+    
+    // Add to DOM and trigger file selection
+    document.body.appendChild(fileInput);
+    fileInput.click();
   };
 
   return (
@@ -119,41 +154,6 @@ export default function ReportPopup({ open, onClose, onBlankClick, onUploadSucce
             <span className="text-gray-400 text-base">Upload your own report in PDF, DOCX</span>
           </button>
         </div>
-        
-        {/* Upload Form */}
-        {showUploadForm && (
-          <div className="mt-8 w-full max-w-md">
-            <form
-              onSubmit={handleUploadSubmit}
-              encType="multipart/form-data"
-              className="space-y-4"
-            >
-              <input 
-                className="w-full text-gray-900 font-medium text-sm bg-white border file:cursor-pointer cursor-pointer file:border-0 file:py-2 file:px-4 file:mr-4 file:bg-blue-600 file:hover:bg-blue-700 file:text-white rounded"
-                type="file"
-                name="file" 
-                onChange={evt => handleFileChange(evt, {maxSizeMB: 10}, setFileUpload)}
-                accept=".pdf,.docx,.doc"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="submit" 
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
-                  disabled={!fileUpload}
-                >
-                  Upload
-                </button>
-                <button
-                  type="button"
-                  className="px-4 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500 transition" 
-                  onClick={handleUploadCancel}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
       </div>
     </div>
   );
