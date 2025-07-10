@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
-import { rm } from "fs/promises";
+import { Storage } from "@google-cloud/storage";
 import { database } from "@/utils/db";
+import { storage } from "@/utils/gcs";
 
 export async function DELETE(request) {
     const token = request.cookies.get('token')?.value;
@@ -23,7 +24,9 @@ export async function DELETE(request) {
         if (!toDelete) {
             return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
         }
-        await rm(toDelete.filePath);
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const fileToDelete = bucket.file(toDelete.filePath);
+        await fileToDelete.delete();
         return NextResponse.json({ toDelete }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
