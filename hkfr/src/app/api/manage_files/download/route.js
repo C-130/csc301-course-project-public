@@ -29,10 +29,11 @@ export async function GET(request) {
             status: 200,
             headers: {
                 'Content-Type': 'application/octet-stream', 
-                'Content-Disposition': `attachment; filename=${filename}`,
+                'Content-Disposition': `attachment; filename="download"; filename*=${encodeURIComponent(filename)}`,
             }
         });
     } catch (error) {
+        console.error("Error occurred", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
