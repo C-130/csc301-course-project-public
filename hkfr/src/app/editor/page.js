@@ -188,7 +188,8 @@ export default function EditorPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col items-center py-8 px-4 relative">
       {/* Header with document info and save button */}
-      <div className="absolute top-8 left-8 z-40 flex items-center gap-4">
+      {/* <div className="absolute top-8 left-8 z-40 flex items-center gap-4"> */}
+      <div className="flex items-center gap-4">
         {currentDocument && (
           <div className="flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-lg">
             <span className="font-semibold">Editing:</span>

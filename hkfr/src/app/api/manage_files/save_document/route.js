@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
-import fs from "fs";
+import { storage } from "@/utils/gcs";
 import path from "path";
 import { Document, Packer, Paragraph, TextRun } from "docx";
 
@@ -38,10 +38,14 @@ export async function POST(request) {
         }
 
         const fileExtension = path.extname(filename).toLowerCase();
-
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const file = bucket.file(document.filePath);
         // Save content based on file type
         if (fileExtension === '.txt') {
-            fs.writeFileSync(document.filePath, content, 'utf8');
+            const writeBuffer = Buffer.from(content, 'utf8');
+            await file.save(writeBuffer, {
+                contentType: document.fileType,
+            });
         } else if (fileExtension === '.docx') {
             // Create a simple DOCX document with the content
             const doc = new Document({
@@ -61,7 +65,9 @@ export async function POST(request) {
             });
 
             const buffer = await Packer.toBuffer(doc);
-            fs.writeFileSync(document.filePath, buffer);
+            await file.save(buffer, {
+                contentType: document.fileType,
+            });
         } else {
             return NextResponse.json({ error: "Unsupported file type for saving. Only .txt and .docx files are supported." }, { status: 400 });
         }

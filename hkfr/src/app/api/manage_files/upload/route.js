@@ -52,6 +52,7 @@ export async function POST(request) {
             filename: file.name,
             filePath: fileObjName,
             fileSize: file.size,
+            fileType: file.type,
             uploaderEmail: decoded.email,
             usage: usage,
             createdAt: new Date(),

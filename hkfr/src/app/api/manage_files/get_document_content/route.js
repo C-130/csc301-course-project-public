@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
-import fs from "fs";
+import { storage } from "@/utils/gcs";
 import path from "path";
 import mammoth from "mammoth";
 
@@ -36,9 +36,11 @@ export async function GET(request) {
         if (!document) {
             return NextResponse.json({ error: "Document not found" }, { status: 404 });
         }
-
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const file = bucket.file(document.filePath);
+        const fileExists = await file.exists();
         // Check if file exists
-        if (!fs.existsSync(document.filePath)) {
+        if (!fileExists) {
             return NextResponse.json({ error: "File not found on server" }, { status: 404 });
         }
 
@@ -48,7 +50,8 @@ export async function GET(request) {
         // Read file content based on file type
         if (fileExtension === '.docx') {
             try {
-                const result = await mammoth.extractRawText({ path: document.filePath });
+                const [buffer] = await file.download();
+                const result = await mammoth.extractRawText({ buffer: buffer });
                 content = result.value;
             } catch (error) {
                 console.error("Error extracting DOCX content:", error);
@@ -56,7 +59,8 @@ export async function GET(request) {
             }
         } else if (fileExtension === '.txt') {
             try {
-                content = fs.readFileSync(document.filePath, 'utf8');
+                const [buffer] = await file.download();
+                content = buffer.toString('utf8');
             } catch (error) {
                 console.error("Error reading TXT file:", error);
                 content = "[Error reading text file.]";
