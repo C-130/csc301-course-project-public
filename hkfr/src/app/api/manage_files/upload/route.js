@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
+import { Readable } from "stream";
 import { verifyToken } from "@/utils/auth";
-import path from "path";
-import fs from "fs";
+import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
 
 export async function POST(request) {
@@ -28,18 +28,29 @@ export async function POST(request) {
         if (fileExist) {
             return NextResponse.json({ error: "Filename already exists" }, { status: 409 });
         }
-        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, decoded.id);
-        try {
-            await fs.promises.access(userUploadDir, fs.constants.F_OK);
-        } catch {
-            await fs.promises.mkdir(userUploadDir, { recursive: true });
-        }
-        const filePath = path.join(userUploadDir, file.name);
-        const buffer = Buffer.from(await file.arrayBuffer());
-        await fs.promises.writeFile(filePath, buffer);
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const fileObjName = `${decoded.id}/${file.name}`
+        const fileObj = bucket.file(fileObjName);
+        const fileStream = Readable.from(file.stream());
+        const gcsWriteStream = fileObj.createWriteStream({
+            resumable: true, 
+            contentType: file.type,
+        });
+        await new Promise((resolve, reject) => {
+            fileStream
+            .pipe(gcsWriteStream)
+            .on("finish", () => {
+                console.log(`Uploaded to ${fileObjName}.`);
+                resolve();
+            })
+            .on("error", (err) => {
+                console.error("Upload failed:", err);
+                reject(err);
+            });
+        });
         const newDoc = await documents.insertOne({
             filename: file.name,
-            filePath: filePath,
+            filePath: fileObjName,
             fileSize: file.size,
             uploaderEmail: decoded.email,
             usage: usage,
