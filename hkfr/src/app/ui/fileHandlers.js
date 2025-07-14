@@ -15,7 +15,7 @@ export function handleFileChange(evt, options = {}, setFileUpload) {
       evt.target.value = "";
       return alert(`File size exceeds limit. Max size allowed: ${maxSizeMB}MB.`);
     }
-    if (permittedTypes && !permittedTypes.includes(file.type)) {
+    if (permittedTypes && !permittedTypes.includes(selected.type)) {
       evt.target.value = "";
       return alert(`Unsupported file type. Allowed types: ${permittedTypes}`);
     }
