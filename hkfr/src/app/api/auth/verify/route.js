@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
 
-
+/**
+ * Handles GET requests to retrieve authenticated user profile information.
+ *
+ * Verifies the user's token from cookies, checks for valid access and user role,
+ * and fetches user details from the database. Returns user profile data if authorized,
+ * or appropriate error responses for unauthorized, invalid, or non-existent users.
+ */
 export async function GET(request) {
     const token = request.cookies.get("token")?.value;
     if (!token) {
@@ -49,6 +55,16 @@ export async function GET(request) {
     }
 }
 
+/**
+ * Handles PATCH requests to update a user's profile.
+ *
+ * Authenticates the user via a token from cookies, verifies access rights,
+ * and updates the user's profile information in the database.
+ * Returns the updated user data on success, or an error response on failure.
+ *
+ * @param {Request} request - The incoming request object.
+ * @returns {Promise<NextResponse>} JSON response with updated user data or error message.
+ */
 export async function PATCH(request) {
     const token = request.cookies.get("token")?.value;
     if (!token) {

@@ -4,6 +4,17 @@ import { storage } from "@/utils/gcs";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
 
+/**
+ * Handles GET requests to download a user-uploaded file.
+ *
+ * Authenticates the user via a token from cookies, verifies user role,
+ * and retrieves the requested file from storage if the user is authorized.
+ * Responds with the file as a stream if found, or returns appropriate error responses
+ * for unauthorized access, invalid tokens, missing files, or server errors.
+ *
+ * @param {Request} request - The incoming HTTP request object.
+ * @returns {Promise<Response>} The file stream response or a JSON error response.
+ */
 export async function GET(request) {
     const token = request.cookies.get('token')?.value;
     if (!token) {

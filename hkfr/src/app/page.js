@@ -5,6 +5,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+/**
+ * Renders the main landing page for Collab Hong Kong Limited, featuring a navigation bar, hero section, and feature highlights.
+ * Handles authentication check on "Start" button click, redirecting users to the dashboard if logged in or to registration if not.
+ * Utilizes internal Button and Image components, and Next.js routing for navigation.
+ */
 export default function Home() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);

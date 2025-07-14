@@ -2,6 +2,17 @@ import { NextResponse } from "next/server";
 import { database } from "@/utils/db";
 import { verifyToken } from "@/utils/auth";
 
+/**
+ * Handles GET requests to retrieve a list of resource documents uploaded by the authenticated user.
+ *
+ * Verifies the user's token from cookies, checks for proper authorization and role,
+ * and returns a sorted list of document metadata if access is granted.
+ * Responds with appropriate error messages and status codes for unauthorized, invalid, or forbidden access,
+ * as well as for internal server errors.
+ *
+ * @param {Request} request - The incoming HTTP request object.
+ * @returns {Promise<NextResponse>} JSON response containing the user's documents or an error message.
+ */
 export async function GET(request) {
     const token = request.cookies.get('token')?.value;
     if (!token) {

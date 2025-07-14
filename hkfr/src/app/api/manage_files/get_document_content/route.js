@@ -5,6 +5,16 @@ import { storage } from "@/utils/gcs";
 import path from "path";
 import mammoth from "mammoth";
 
+/**
+ * Handles GET requests to retrieve the content of a user-uploaded document.
+ * 
+ * Authenticates the user via token, verifies access permissions, and fetches the specified document
+ * from the database and cloud storage. Supports extracting and returning the content of .txt and .docx files.
+ * Responds with appropriate error messages for unauthorized access, missing files, or unsupported file types.
+ *
+ * @param {Request} request - The incoming HTTP request object.
+ * @returns {Promise<NextResponse>} JSON response containing file content, filename, and file type, or an error message.
+ */
 export async function GET(request) {
     const token = request.cookies.get('token')?.value;
     if (!token) {

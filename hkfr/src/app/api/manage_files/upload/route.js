@@ -4,6 +4,16 @@ import { verifyToken } from "@/utils/auth";
 import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
 
+/**
+ * Handles authenticated file uploads for users.
+ *
+ * Verifies the user's token and role, checks for duplicate filenames,
+ * uploads the file to cloud storage, and records metadata in the database.
+ * Returns appropriate JSON responses for authorization, validation, and server errors.
+ *
+ * @param {Request} request - The incoming HTTP request containing the file and metadata.
+ * @returns {Promise<NextResponse>} JSON response indicating the result of the upload.
+ */
 export async function POST(request) {
     const token = request.cookies.get('token')?.value;
     if (!token) {

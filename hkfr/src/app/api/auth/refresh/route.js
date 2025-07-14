@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
 import { isProd, verifyToken, generateToken, getTokenExpiry } from "@/utils/auth";
 
+/**
+ * Handles POST requests to refresh the access token using a valid refresh token.
+ *
+ * Retrieves the refresh token from cookies, verifies its validity, and if valid,
+ * generates a new access token with the same user payload. Sets the new access token
+ * as an HTTP-only cookie in the response. Returns a 401 error if the refresh token is expired or invalid.
+ *
+ * @param {Request} request - The incoming HTTP request object.
+ * @returns {Promise<NextResponse>} The HTTP response with a new access token or an error message.
+ */
 export async function POST(request) {
     const refreshToken = request.cookies.get("refresh_token")?.value;
     const token = verifyToken(refreshToken, false);

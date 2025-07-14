@@ -2,6 +2,15 @@ import { NextResponse } from "next/server";
 import { database } from "@/utils/db";
 import { isProd, generateToken, comparePassword, getTokenExpiry } from "@/utils/auth";
 
+/**
+ * Handles POST requests for user login and visitor logout.
+ *
+ * Authenticates a user by verifying email and password, generates and sets access and refresh tokens as cookies upon successful login,
+ * or clears authentication cookies if the request is from a visitor. Returns appropriate JSON responses for success, authentication errors, or server errors.
+ *
+ * @param {Request} request - The incoming HTTP request containing user credentials or visitor flag.
+ * @returns {Promise<NextResponse>} JSON response with status and authentication cookies.
+ */
 export async function POST(request) {
     try {
         const body = await request.json();

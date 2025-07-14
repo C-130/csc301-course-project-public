@@ -3,6 +3,13 @@ import { NextResponse } from "next/server";
 import { hashPassword } from "@/utils/auth";
 import { database } from "@/utils/db";
 
+/**
+ * Handles user registration via POST request.
+ *
+ * Validates required fields (email, password, firstName, lastName), checks for existing email,
+ * hashes the password, and inserts a new user into the database with default role "USER".
+ * Returns appropriate JSON responses for success, validation errors, or server errors.
+ */
 export async function POST(request) {
   try {
     console.log("reached post register");

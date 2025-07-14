@@ -6,6 +6,11 @@ import { useState, useEffect } from "react";
 import ReportPopup from "../ReportPopup";
 import { handleDownload, handleDelete } from "../fileHandlers";
 
+/**
+ * Renders the main dashboard page, allowing users to view, download, and delete their documents,
+ * as well as create new ones via a popup. Handles document fetching, logout, and navigation to the editor.
+ * Integrates organization-specific components and file management handlers.
+ */
 export default function DashboardPage() {
   const router = useRouter();
   const [documents, setDocuments] = useState([]);
@@ -136,6 +141,13 @@ export default function DashboardPage() {
   );
 }
 
+/**
+ * Renders a styled button that triggers the onShowReport callback when clicked.
+ *
+ * @param {Object} props - Component props.
+ * @param {Function} props.onShowReport - Function to call when the button is clicked.
+ * @returns {JSX.Element} The "Create New Document" button component.
+ */
 function NewDocumentButton({ onShowReport }) {
   return (
     <button

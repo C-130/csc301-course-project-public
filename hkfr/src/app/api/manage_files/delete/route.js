@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
-import { Storage } from "@google-cloud/storage";
 import { database } from "@/utils/db";
 import { storage } from "@/utils/gcs";
 
+/**
+ * Handles DELETE requests to remove a user-uploaded document.
+ *
+ * Authenticates the user via a token, verifies user role, deletes the document record
+ * from the database, and removes the corresponding file from cloud storage.
+ * Returns appropriate JSON responses for authorization errors, missing files,
+ * and server errors.
+ *
+ * @param {Request} request - The incoming HTTP request object.
+ * @returns {Promise<NextResponse>} JSON response indicating the result of the operation.
+ */
 export async function DELETE(request) {
     const token = request.cookies.get('token')?.value;
     if (!token) {

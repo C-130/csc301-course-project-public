@@ -5,6 +5,17 @@ import { storage } from "@/utils/gcs";
 import path from "path";
 import { Document, Packer, Paragraph, TextRun } from "docx";
 
+/**
+ * Handles POST requests to save documents edited by user.
+ * 
+ * Authenticates the user via a token, verifies user role, and updates the content of an existing
+ * .txt or .docx document in cloud storage. Only allows access for users with the "USER" role.
+ * Returns appropriate JSON responses for authorization errors, missing data, unsupported file types,
+ * or internal errors.
+ * 
+ * @param {Request} request - The incoming HTTP request object.
+ * @returns {Promise<NextResponse>} JSON response indicating success or error status.
+ */
 export async function POST(request) {
     const token = request.cookies.get('token')?.value;
     if (!token) {
@@ -74,7 +85,7 @@ export async function POST(request) {
 
         return NextResponse.json({ 
             message: "Document saved successfully",
-            filename: filename
+            filename: filename,
         }, { status: 200 });
 
     } catch (error) {

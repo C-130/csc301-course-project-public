@@ -3,6 +3,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+/**
+ * Renders the login page for Collab Hong Kong Limited, providing a form for users to enter their email and password.
+ * Handles authentication by submitting credentials to the login API, manages loading and error states, and redirects to the dashboard upon successful login.
+ * Includes navigation links for returning to the homepage and registering a new account.
+ */
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -10,6 +15,12 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+  /**
+   * Handles the login form submission by sending user credentials to the authentication API.
+   * Sets loading and error states appropriately, and redirects to the dashboard on success.
+   *
+   * @param {Event} e - The form submission event.
+   */
   async function handleLogin(e) {
     e.preventDefault();
     setError(null);

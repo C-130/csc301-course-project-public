@@ -17,6 +17,13 @@ export function comparePassword(password, hash) {
     return bcrypt.compareSync(password, hash);
 }
 
+/**
+ * Generates a JWT for the given payload, using either the access or refresh secret and expiry.
+ *
+ * @param {Object} payload - The data to encode in the token.
+ * @param {boolean} isAccess - If true, generates an access token; otherwise, generates a refresh token.
+ * @returns {string} The signed JWT.
+ */
 export function generateToken(payload, isAccess) {
     if (isAccess) {
         return jwt.sign(payload, ACCESS_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
@@ -24,6 +31,12 @@ export function generateToken(payload, isAccess) {
     return jwt.sign(payload, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
 }
 
+/**
+ * Returns the token expiry time in seconds based on the token type.
+ *
+ * @param {boolean} isAccess - If true, retrieves the access token expiry; otherwise, retrieves the refresh token expiry.
+ * @returns {number} Expiry time in seconds.
+ */
 export function getTokenExpiry(isAccess) {
     if (isAccess) {
         return string_to_sec(ACCESS_TOKEN_EXPIRY);
@@ -31,6 +44,13 @@ export function getTokenExpiry(isAccess) {
     return string_to_sec(REFRESH_TOKEN_EXPIRY);
 }
 
+/**
+ * Verifies a JWT from a request object or token string using either the access or refresh secret.
+ *
+ * @param {Object|string} request - The HTTP request object or a JWT string.
+ * @param {boolean} isAccess - If true, verifies with the access secret; otherwise, uses the refresh secret.
+ * @returns {Object|null} The decoded token payload if valid, or null if verification fails or token is expired.
+ */
 export function verifyToken(request, isAccess) {
     let token;
     if (typeof request === 'object') {
@@ -58,6 +78,16 @@ export function verifyToken(request, isAccess) {
     }
 }
 
+/**
+ * Performs a fetch request with authentication, automatically attempting to refresh the access token if unauthorized.
+ *
+ * If the request returns a 401 or 403 status, tries to refresh the access token and retries the request.
+ * Returns a 440 response if the session has expired and cannot be refreshed.
+ *
+ * @param {string} url - The URL to fetch.
+ * @param {Object} [options={}] - Optional fetch options.
+ * @returns {Promise<Response>} The fetch response object.
+ */
 export async function fetchWithAuth(url, options = {}) {
     let response = await fetch(url, {
         ...options,
@@ -82,6 +112,13 @@ export async function fetchWithAuth(url, options = {}) {
 }
 
 // HELPERS
+/**
+ * Converts a time duration string (e.g., '10s', '5m', '2h', '1d') to its equivalent in seconds.
+ * 
+ * @param {string} expiry - The duration string with a unit suffix ('s', 'm', 'h', or 'd').
+ * @returns {number} The duration in seconds.
+ * @throws {Error} If the time unit is unsupported.
+ */
 function string_to_sec(expiry) {
     const unit = expiry.slice(-1);
     const amount = parseInt(expiry.slice(0, -1), 10);
@@ -94,6 +131,10 @@ function string_to_sec(expiry) {
     return seconds;
 }
 
+/**
+ * Attempts to refresh the access token by making a POST request to the refresh endpoint.
+ * @returns {Promise<boolean>} True if the token was refreshed successfully, otherwise false.
+ */
 async function refreshAccessToken() {
     try {
         const response = await fetch("/api/auth/refresh", {

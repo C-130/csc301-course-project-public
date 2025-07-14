@@ -4,6 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+/**
+ * Renders the user registration page for Collab Hong Kong Limited.
+ * Handles form state, input changes, and user registration via API.
+ * Displays loading and error states, and redirects to login on success.
+ */
 export default function RegisterPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({ firstName: "", lastName: "", email: "", password: "" });
@@ -14,6 +19,12 @@ export default function RegisterPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   }
 
+  /**
+   * Handles user registration by submitting form data to the registration API.
+   * Displays loading state, manages errors, and redirects to the login page on success.
+   *
+   * @param {Event} e - The form submission event.
+   */
   async function handleRegister(e) {
     e.preventDefault();
     setError(null);

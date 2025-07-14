@@ -259,3 +259,6 @@ terraform.rc
 
 #uploads
 hkfr/uploads/
+
+#swimm plugin
+.swm

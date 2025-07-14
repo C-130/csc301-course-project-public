@@ -28,6 +28,11 @@ const activeStyleMap = {
   strikeThrough: "line-through",
 };
 
+/**
+ * Renders the main editor page for document creation and editing, featuring a rich text editor,
+ * toolbar with formatting options, export and save functionality, auto-save, and a sidebar for sharing.
+ * Handles document loading, saving, and unsaved changes warnings, and supports collaborative role assignment.
+ */
 export default function EditorPage() {
   const editorRef = useRef(null);
   const [_, setRerender] = useState(false);
