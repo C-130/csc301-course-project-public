@@ -177,6 +177,31 @@ To login, use `admin` as username. Ask Zhen Yuan (@zhenyuan1001) on discord for 
 
 Once inside, you can create application and deploy it into our cluster.
 
+### AI Integration (Subteam 2)
+We used [qodo.ai](https://www.qodo.ai/) to facilitate the development process. Specifically, we utilized 2 tools:
+- [Qodo Merge](https://www.qodo.ai/products/qodo-merge/): A GitHub App for analyzing, reviewing, and improving pull requests, powered by AI agents.
+- [Qodo Gen](https://marketplace.visualstudio.com/items?itemName=Codium.codium): A VSCode extension that assists coding, testing, and documentation, powered by generative AI. We used it mostly for generating docstrings.
+#### Dependencies
+- GitHub
+- VSCode
+#### Instructions
+To use Qodo Merge, install it as an app on GitHub from this site: [https://www.qodo.ai/products/qodo-merge/](https://www.qodo.ai/products/qodo-merge/). Qodo Merge has a variety of commands, such as
+- `/describe`: Describe and summarize the changes made in a pull request.
+- `/review`: Generate a comprehensive code review of the pull request.
+- `/improve`: Generate suggestions about possible improvements that can be made to the pull request.
+
+To invoke a command, leave a comment in the form of `/<command>` below an open pull request. Then the agent will automatically respond according to the command.
+
+To use Qodo Gen, install it as a VSCode extension from the site: [https://marketplace.visualstudio.com/items?itemName=Codium.codium](https://marketplace.visualstudio.com/items?itemName=Codium.codium). After installation, a prompt `qodo options` will automatically appear at every function definition in the codebase. Several options will appear after clicking the prompt, such as
+- `/describe`: Describe the function.
+- `/docstring`: Generate the docstring for the function.
+- `/improve`: Generate suggestions on how to improve the function.
+
+Click the desired option, and then Qodo Gen will generate corresponding output in a window that pops up from the left side of the VSCode editor.
+
+#### Performance & Impact
+- Qodo Merge identified several logical errors, security concerns, and vulnerabilities from open pull requests.
+- The `/docstring` functionality was used to generate docstrings for most of the functions in this codebase, resulting in 81.8% of docstring coverage.
 
 ### Github Workflow
 
