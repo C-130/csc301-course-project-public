@@ -4,21 +4,41 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 
 import ReportPopup from "../ReportPopup";
+import { handleDownload, handleDelete } from "../fileHandlers";
 
 export default function DashboardPage() {
   const router = useRouter();
   const [documents, setDocuments] = useState([]);
 
   const [showReportPopup, setShowReportPopup] = useState(false);
+  const [refreshDocs, setRefreshDocs] = useState(0);
 
   // TODO: replace with real API call
+  // useEffect(() => {
+  //   setDocuments([
+  //     { id: '1', title: 'Q1 Financial Report', createdAt: new Date('2025-01-15') },
+  //     { id: '2', title: 'Annual Overview', createdAt: new Date('2025-03-22') },
+  //     { id: '3', title: 'Expense Summary', createdAt: new Date('2025-05-10') },
+  //   ]);
+  // }, []);
+
+  const fetchDocs = async () => {
+    const response = await fetch("/api/manage_files/get_documents", {
+      method: "GET",
+      credentials: "include"
+    });
+    if (!response.ok) {
+      const errorMsg = await response.json().then(body => body.error);
+      alert(errorMsg);
+    } else {
+      const docArray = await response.json().then(body => body.documents);
+      setDocuments(docArray);
+    }
+  };
+
   useEffect(() => {
-    setDocuments([
-      { id: '1', title: 'Q1 Financial Report', createdAt: new Date('2025-01-15') },
-      { id: '2', title: 'Annual Overview', createdAt: new Date('2025-03-22') },
-      { id: '3', title: 'Expense Summary', createdAt: new Date('2025-05-10') },
-    ]);
-  }, []);
+    fetchDocs();
+  }, [refreshDocs]);
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
@@ -35,7 +55,7 @@ export default function DashboardPage() {
           </Link>
           <div className="flex items-center gap-4">
             <Link href="/ui/dashboard/profile">
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-md">
+              <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
                 Edit Profile
               </button>
             </Link>
@@ -53,8 +73,16 @@ export default function DashboardPage() {
         {/* New Document Box */}
         <div className="mb-8">
 
-          <NewDocumentButton />
-          <ReportPopup open={showReportPopup} onClose={() => setShowReportPopup(false)} />
+          <NewDocumentButton onShowReport={() => setShowReportPopup(true)} />
+          <ReportPopup 
+            open={showReportPopup} 
+            onClose={() => setShowReportPopup(false)} 
+            onBlankClick={() => {
+              setShowReportPopup(false);
+              router.push('/editor');
+            }}
+            onUploadSuccess={() => setRefreshDocs(x => x + 1)}
+          />
         </div>
 
         {/* List of Old Documents */}
@@ -64,12 +92,38 @@ export default function DashboardPage() {
             <ul className="space-y-4">
               {documents.map(doc => (
                 <li key={doc.id}>
-                  <Link href={`/ui/dashboard/document/${doc.id}`}>               
-                    <div className="p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition">
-                      <h3 className="text-lg font-medium text-gray-800">{doc.title}</h3>
-                      <p className="text-sm text-gray-500">Created on {doc.createdAt.toLocaleDateString()}</p>
+                  <div className="flex justify-between items-center p-4 bg-white round-lg shadow-sm">
+                    <div>
+                      <Link href={`/ui/dashboard/document/${doc.id}`}>
+                        <h3 className="text-lg font-medium text-gray-800">{doc.filename}</h3>
+                      </Link>
+                      <p className="text-sm text-gray-500">Created on {(new Date(doc.createdAt)).toLocaleDateString()}</p>
                     </div>
-                  </Link>
+                    <div>
+                      <button
+                        onClick={() => handleDownload(doc.filename)}
+                        className="p-2 hover:bg-blue-100 rounded"
+                        aria-label="Download document"
+                      >
+                        <img
+                          src="/dashboard_download.svg"
+                          alt="Download"
+                          className="w-5 h-5"
+                        />
+                      </button>
+                      <button 
+                        onClick={() => handleDelete(doc.filename, () => setRefreshDocs(x => x + 1))}
+                        className="p-2 hover:bg-red-100 rounded"
+                        aria-label="Delete document"
+                      >
+                        <img 
+                          src="/dashboard_delete.svg" 
+                          alt="Delete" 
+                          className="w-5 h-5"
+                        />
+                      </button>
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -82,22 +136,13 @@ export default function DashboardPage() {
   );
 }
 
-function NewDocumentButton() {
-  const [showReportPopup, setShowReportPopup] = useState(false);
-  const router = useRouter();
-  const handleBlankClick = () => {
-    setShowReportPopup(false);
-    router.push('/editor');
-  };
+function NewDocumentButton({ onShowReport }) {
   return (
-    <>
-      <button
-        className="p-6 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-500 cursor-pointer w-full"
-        onClick={() => setShowReportPopup(true)}
-      >
-        <span className="text-gray-600 font-medium">+ Create New Document</span>
-      </button>
-      <ReportPopup open={showReportPopup} onClose={() => setShowReportPopup(false)} onBlankClick={handleBlankClick} />
-    </>
+    <button
+      className="p-6 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-500 cursor-pointer w-full"
+      onClick={onShowReport}
+    >
+      <span className="text-gray-600 font-medium">+ Create New Document</span>
+    </button>
   );
 }

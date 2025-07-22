@@ -4,7 +4,7 @@ import reportBlank from '../../../public/report_blank_icon.svg';
 import reportTemplates from '../../../public/report_templates_icon.svg';
 import reportUpload from '../../../public/report_upload_icon.svg';
 
-export default function ReportPopup({ open, onClose, onBlankClick }) {
+export default function ReportPopup({ open, onClose, onBlankClick, onUploadSuccess }) {
   const [isVisible, setIsVisible] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -40,6 +40,69 @@ export default function ReportPopup({ open, onClose, onBlankClick }) {
       setIsClosing(false);
       onBlankClick();
     }, 250);
+  };
+
+  const handleUpload = async () => {
+    // Create a hidden file input
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.pdf,.docx,.doc';
+    fileInput.style.display = 'none';
+    
+    // Handle file selection
+    fileInput.onchange = async (evt) => {
+      const file = evt.target.files[0];
+      if (file) {
+        // Validate file size (10MB limit)
+        if (file.size > 10 * 1024 * 1024) {
+          alert('File size exceeds limit. Max size allowed: 10MB.');
+          return;
+        }
+        
+        // Create form data and submit
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('usage', 'resource');
+        
+        try {
+          const response = await fetch("/api/manage_files/upload", {
+            method: "POST",
+            body: formData,
+            credentials: "include"
+          });
+          
+          if (!response.ok) {
+            const errorMsg = await response.json().then(body => body.error);
+            alert(errorMsg);
+          } else {
+            // Close popup and refresh documents
+            setIsClosing(true);
+            setTimeout(() => {
+              setIsVisible(false);
+              setIsClosing(false);
+              onClose();
+              if (onUploadSuccess) {
+                onUploadSuccess();
+              }
+            }, 250);
+          }
+        } catch (error) {
+          alert('Upload failed. Please try again.');
+        }
+      }
+      
+      // Clean up the file input
+      document.body.removeChild(fileInput);
+    };
+    
+    // Handle cancellation
+    fileInput.oncancel = () => {
+      document.body.removeChild(fileInput);
+    };
+    
+    // Add to DOM and trigger file selection
+    document.body.appendChild(fileInput);
+    fileInput.click();
   };
 
   return (
@@ -81,11 +144,15 @@ export default function ReportPopup({ open, onClose, onBlankClick }) {
             <span className="text-gray-400 text-base">Pick from an assortment of starter templates</span>
           </div>
           {/* Upload */}
-          <div className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer">
+          <button
+            className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer border-0 outline-none"
+            onClick={handleUpload}
+            type="button"
+          >
             <Image src={reportUpload} alt="Upload" width={60} height={60} className="mb-4" />
             <span className="text-2xl font-bold text-gray-800 mb-2">Upload</span>
             <span className="text-gray-400 text-base">Upload your own report in PDF, DOCX</span>
-          </div>
+          </button>
         </div>
       </div>
     </div>

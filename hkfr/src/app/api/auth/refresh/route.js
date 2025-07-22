@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { verifyToken, generateToken, getTokenExpiry } from "@/utils/auth";
+import { isProd, verifyToken, generateToken, getTokenExpiry } from "@/utils/auth";
 
 export async function POST(request) {
     const refreshToken = request.cookies.get("refresh_token")?.value;
@@ -28,7 +28,7 @@ export async function POST(request) {
 
     response.headers.set(
         "Set-Cookie",
-        `token=${accessToken}; HttpOnly; Path=/; Max-Age=${getTokenExpiry(false)}; Secure`
+        `token=${accessToken}; HttpOnly; Path=/; Max-Age=${getTokenExpiry(false)};${isProd ? ' Secure;' : ''}`
     );
 
     return response;
