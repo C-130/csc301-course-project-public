@@ -19,7 +19,7 @@ export async function PATCH(request) {
     try {
         const body = await request.json();
         const { documentId, fileName, newContent } = body;
-        if (!documentId || !fileName || !newContent) {
+        if (!documentId || !fileName || newContent === undefined || newContent === null) {
             return NextResponse.json({ error: "Document ID, file name, and new content are required." }, { status: 400 });
         }
         const documents = database.collection('documents');
