@@ -30,7 +30,7 @@ export async function POST(request) {
         if (!collaborator) {
             return NextResponse.json({ error: "Collaborator not found." }, { status: 404 });
         }
-        await documents.updateOne({ _id: documentId }, { $addToSet: { collaborators: collaborator._id } });
+        await documents.updateOne({ _id: documentId }, { $addToSet: { access: collaborator._id } });
         return NextResponse.json({ message: "Collaborator added successfully." }, { status: 200 });
     } catch (error) {
         console.error("Edit report route error:", error);

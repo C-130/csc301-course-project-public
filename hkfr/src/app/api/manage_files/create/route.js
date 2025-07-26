@@ -17,7 +17,7 @@ export async function POST(request) {
         return NextResponse.json({ error: "Access Denied" }, { status: 403 });
     }
     try {
-        body = await request.json();
+        const body = await request.json();
         const fileName = body.filename;
         if (!fileName) {
             return NextResponse.json({ error: "Filename is required" }, { status: 400 });

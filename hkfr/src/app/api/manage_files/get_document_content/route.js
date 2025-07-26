@@ -18,16 +18,19 @@ export async function GET(request) {
     }
     try {
         const body = await request.json();
-        const { documentId, fileName } = body;
-        if (!documentId || !fileName) {
-            return NextResponse.json({ error: "Document ID and file name are required." }, { status: 400 });
+        const { documentId } = body;
+        if (!documentId) {
+            return NextResponse.json({ error: "Document ID is required." }, { status: 400 });
         }
         const documents = database.collection('documents');
-        const document = await documents.findOne({ _id: documentId, collaborators: decoded._id });
-        if (!document) {
+        const document = await documents.findOne({ _id: documentId });
+        if (!document || !document.access.includes(decoded._id)) {
             return NextResponse.json({ error: "Document not found or access denied." }, { status: 404 });
         }
-        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, decoded._id);
+        
+        const fileName = document.filename;
+        const documentAuthor = document.uploader;
+        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, documentAuthor._id);
         const content = await fs.promises.readFile(path.join(userUploadDir, fileName), "utf-8");
         if (!content) {
             return NextResponse.json({ error: "File content not found." }, { status: 404 });

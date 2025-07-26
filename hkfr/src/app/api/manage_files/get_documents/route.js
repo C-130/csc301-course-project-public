@@ -16,7 +16,7 @@ export async function GET(request) {
     }
     try {
         const documents = database.collection('documents');
-        const targetDocs = await documents.find({ uploaderEmail: decoded.email, usage: "resource" }).sort({ filename: 1 }).toArray();
+        const targetDocs = await documents.find({ uploader: decoded._id, usage: "resource" }).sort({ filename: 1 }).toArray();
         const result = targetDocs.map((obj) => {
             return {
                 id: obj._id,

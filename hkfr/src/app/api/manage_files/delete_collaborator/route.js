@@ -34,7 +34,7 @@ export async function DELETE(request) {
             return NextResponse.json({ error: "Collaborator not found." }, { status: 404 });
         }
 
-        await documents.updateOne({ _id: documentId }, { $pull: { collaborators: collaborator._id } });
+        await documents.updateOne({ _id: documentId }, { $pull: { access: collaborator._id } });
         return NextResponse.json({ message: "Collaborator deleted successfully." }, { status: 200 });
     } catch (error) {
         console.error("Delete collaborator route error:", error);
