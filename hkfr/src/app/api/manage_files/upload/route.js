@@ -24,7 +24,7 @@ export async function POST(request) {
             return NextResponse.json({ error: "No files received." }, { status: 400 });
         }
         const documents = database.collection('documents');
-        const fileExist = await documents.findOne({ filename: file.name, uploaderEmail: decoded.email });
+        const fileExist = await documents.findOne({ filename: file.name, uploader: decoded._id });
         if (fileExist) {
             return NextResponse.json({ error: "Filename already exists" }, { status: 409 });
         }
@@ -41,9 +41,11 @@ export async function POST(request) {
             filename: file.name,
             filePath: filePath,
             fileSize: file.size,
-            uploaderEmail: decoded.email,
+            uploader: decoded._id,
+            access: [decoded._id],
             usage: usage,
             createdAt: new Date(),
+            changedAt: new Date(),
         });
         return NextResponse.json({ newDoc }, {status: 201});
     } catch (error) {

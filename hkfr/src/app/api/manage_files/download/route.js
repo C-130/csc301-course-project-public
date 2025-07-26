@@ -20,7 +20,7 @@ export async function GET(request) {
         const { searchParams } = new URL(request.url);
         const filename = searchParams.get('filename');
         const documents = database.collection('documents');
-        const toDownload = await documents.findOne({ filename: filename, uploaderEmail: decoded.email, usage: 'resource' });
+        const toDownload = await documents.findOne({ filename: filename, uploader: decoded._id, usage: 'resource' });
         if (!toDownload) {
             return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
         }

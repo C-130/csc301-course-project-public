@@ -22,7 +22,8 @@ export async function GET(request) {
                 id: obj._id,
                 filename: obj.filename, 
                 fileSize: obj.fileSize, 
-                createdAt: obj.createdAt
+                createdAt: obj.createdAt,
+                changedAt: obj.changedAt
             }
         });
         return NextResponse.json({ documents: result }, { status: 200 });
