@@ -30,7 +30,7 @@ export async function GET(request) {
         
         const fileName = document.filename;
         const documentAuthor = document.uploader;
-        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, documentAuthor._id);
+        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, documentAuthor);
         const content = await fs.promises.readFile(path.join(userUploadDir, fileName), "utf-8");
         if (!content) {
             return NextResponse.json({ error: "File content not found." }, { status: 404 });
