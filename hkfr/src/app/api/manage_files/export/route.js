@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import path from "path";
 import fs from "fs";
+import tmp from 'tmp'
 import { database } from "@/utils/db";
-import { nodePandoc } from "@/utils/pandoc";
+import { pandocPdf } from "@/utils/pandoc";
 
 export async function GET(request) {
     const token = request.cookies.get('token')?.value;
@@ -30,28 +31,21 @@ export async function GET(request) {
             return NextResponse.json({ error: "Document not found or access denied." }, { status: 404 });
         }
 
-        const documentAuthor = document.uploader;
-
         const fileName = document.filename;
-        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, documentAuthor);
-        const filePath = path.join(userUploadDir, fileName);
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const fileToDownload = bucket.file(document.filePath);
+        const stream = fileToDownload.createReadStream();
 
-        if (!fs.existsSync(filePath)) {
-            return NextResponse.json({ error: "File not found." }, { status: 404 });
-        }
-
-        const pdfFilePath = path.join(userUploadDir, `${path.parse(fileName).name}.pdf`);
-        const args = ['-f', 'markdown', '-t', 'pdf', '-o', pdfFilePath];
+        const args = ['-f', 'markdown', '-t', 'pdf'];
 
         // Convert the file to PDF using pandoc
-        nodePandoc(filePath, args, 'pdf');
 
-        const blob = await fs.promises.readFile(pdfFilePath);
+        const outputStream = await pandocPdf(stream, args);
 
-        const response = new NextResponse(blob, {
+        const response = new NextResponse(outputStream, {
             headers: {
-                'Content-Type': 'application/pdf',
-                'Content-Disposition': `attachment; filename="${path.parse(fileName).name}.pdf"`,
+                'Content-Type': 'application/octet-stream', 
+                'Content-Disposition': `attachment; filename="download"; filename*=${encodeURIComponent(path.parse(fileName).name)}.pdf`,
             },
             status: 200
         });

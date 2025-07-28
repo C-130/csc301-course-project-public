@@ -1,6 +1,6 @@
 /* TO BE IMPLEMENTED */
 import { NextResponse } from "next/server";
-import fs from "fs";
+import { storage } from "@/utils/gcs";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
 
@@ -24,14 +24,17 @@ export async function GET(request) {
         if (!toDownload) {
             return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
         }
-        const stream = fs.createReadStream(toDownload.filePath);
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const fileToDownload = bucket.file(toDownload.filePath);
+        const stream = fileToDownload.createReadStream();
         return new Response(stream, {
             status: 200,
             headers: {
                 'Content-Type': 'application/octet-stream', 
-                'Content-Disposition': `attachment; filename=${filename}`,
+                'Content-Disposition': `attachment; filename="download"; filename*=${encodeURIComponent(filename)}`,
             }
         });
+
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }

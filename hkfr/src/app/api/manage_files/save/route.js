@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import path from "path";
-import fs from "fs";
 import { database } from "@/utils/db";
 
 export async function PATCH(request) {
@@ -27,16 +26,25 @@ export async function PATCH(request) {
         if (!document) {
             return NextResponse.json({ error: "Document not found or access denied." }, { status: 404 });
         }
-        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, decoded._id);
-        const filePath = path.join(userUploadDir, fileName);
-        
-        // Check if the file exists before writing
-        if (!fs.existsSync(filePath)) {
-            return NextResponse.json({ error: "File does not exist." }, { status: 404 });
+
+        const fileExtension = path.extname(fileName).toLowerCase();
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const file = bucket.file(document.filePath);
+
+        // Check if the file extension matches the document type
+        if (fileExtension !== document.fileType) {
+            return NextResponse.json({ error: "File extension does not match document type." }, { status: 400 });
         }
 
-        await fs.promises.writeFile(filePath, newContent, "utf-8");
-        return NextResponse.json({ message: "File content updated successfully." }, { status: 200 });        
+        const writeBuffer = Buffer.from(newContent, 'utf8');
+        await file.save(writeBuffer, {
+            contentType: document.fileType,
+        });
+
+        return NextResponse.json({ 
+            message: "Document saved successfully",
+            filename: fileName
+        }, { status: 200 });
     } catch (error) {
         console.error("Edit report route error:", error);
         return NextResponse.json(

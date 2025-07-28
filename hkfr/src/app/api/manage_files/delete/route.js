@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
-import { rm } from "fs/promises";
+import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
 
 export async function DELETE(request) {
@@ -23,7 +23,7 @@ export async function DELETE(request) {
         if (!toDelete) {
             return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
         }
-        await rm(toDelete.filePath);
+        await storage.bucket(process.env.USER_UPLOADS_BUCKET).file(toDelete.filePath).delete();
         return NextResponse.json({ toDelete }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

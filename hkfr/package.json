@@ -23,9 +23,11 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@google-cloud/storage": "^7.16.0",
     "@tailwindcss/postcss": "^4.1.2",
     "eslint": "^9",
     "eslint-config-next": "15.2.1",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4",
+    "tmp": "^0.2.3"
   }
 }

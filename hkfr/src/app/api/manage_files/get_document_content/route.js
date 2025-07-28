@@ -27,15 +27,32 @@ export async function GET(request) {
         if (!document || !document.access.includes(decoded._id)) {
             return NextResponse.json({ error: "Document not found or access denied." }, { status: 404 });
         }
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const file = bucket.file(document.filePath);
+        const fileExists = await file.exists();
+        // Check if file exists
+        if (!fileExists) {
+            return NextResponse.json({ error: "File not found on server" }, { status: 404 });
+        }
+
         
         const fileName = document.filename;
-        const documentAuthor = document.uploader;
-        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, documentAuthor);
-        const content = await fs.promises.readFile(path.join(userUploadDir, fileName), "utf-8");
-        if (!content) {
-            return NextResponse.json({ error: "File content not found." }, { status: 404 });
+        const fileExtension = path.extname(fileName).toLowerCase();
+        let content = "";
+
+        try {
+            const [buffer] = await file.download();
+            content = buffer.toString('utf8');
+        } catch (error) {
+            console.error("Error reading MD file:", error);
+            content = "[Error reading MD file.]";
         }
-        return NextResponse.json({ content: content }, { status: 200 });
+
+        return NextResponse.json({ 
+            content: content,
+            filename: fileName,
+            fileType: fileExtension
+        }, { status: 200 });
     } catch (error) {
         console.error("Get document content route error:", error);
         return NextResponse.json(

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
+import { Readable } from "stream";
 import { verifyToken } from "@/utils/auth";
-import path from "path";
-import fs from "fs";
+import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
 
 export async function POST(request) {
@@ -22,24 +22,40 @@ export async function POST(request) {
         if (!fileName) {
             return NextResponse.json({ error: "Filename is required" }, { status: 400 });
         }
+        const fileType = body.fileType || 'resource'
 
         const documents = database.collection('documents');
         const fileExist = await documents.findOne({ filename: fileName, uploader: decoded._id });
         if (fileExist) {
             return NextResponse.json({ error: "Filename already exists" }, { status: 409 });
         }
-        const userUploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR, decoded._id);
-        try {
-            await fs.promises.access(userUploadDir, fs.constants.F_OK);
-        } catch {
-            await fs.promises.mkdir(userUploadDir, { recursive: true });
-        }
-        const filePath = path.join(userUploadDir, fileName);
-        await fs.promises.writeFile(filePath, "");
+
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const fileObjName = `${decoded.id}/${fileName}`
+        const fileObj = bucket.file(fileObjName);
+        const emptyStream = Readable.from([]);
+        const gcsWriteStream = fileObj.createWriteStream({
+            resumable: true, 
+            contentType: fileType,
+        });
+        await new Promise((resolve, reject) => {
+            emptyStream
+            .pipe(gcsWriteStream)
+            .on("finish", () => {
+                console.log(`Uploaded to ${fileObjName}.`);
+                resolve();
+            })
+            .on("error", (err) => {
+                console.error("Upload failed:", err);
+                reject(err);
+            });
+        });
+
         const newDoc = await documents.insertOne({
             filename: fileName,
-            filePath: filePath,
+            filePath: fileObjName,
             fileSize: 0,
+            fileType: fileType,
             uploader: decoded._id,
             access: [decoded._id],
             usage: 'resource',
