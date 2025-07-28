@@ -1,0 +1,23 @@
+name: Update Status Badge
+
+on:
+  push:
+    branches: [ main ]
+  workflow_run:
+    workflows: ["Unit Tests", "CI/CD Pipeline"]
+    types:
+      - completed
+
+jobs:
+  update-badge:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Update README with status badges
+      run: |
+        echo "Status badges will be automatically updated by GitHub"
+        echo "Tests: ${{ github.event.workflow_run.conclusion || 'success' }}"

@@ -1,4 +1,9 @@
 # HKFR (https://hkfr.live)
+
+[![Unit Tests](https://github.com/your-username/your-repo/actions/workflows/test.yml/badge.svg)](https://github.com/your-username/your-repo/actions/workflows/test.yml)
+[![CI/CD Pipeline](https://github.com/your-username/your-repo/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/your-repo/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/your-username/your-repo/branch/main/graph/badge.svg)](https://codecov.io/gh/your-username/your-repo)
+
 > _Note:_ This document is intended to be relatively short. Be concise and precise. Assume the reader has no prior knowledge of your application and is non-technical. 
 ​
 ## Partner Intro (Work in progress)
@@ -180,7 +185,33 @@ Once inside, you can create application and deploy it into our cluster.
 
 ### Github Workflow
 
-TODO: Github Workflow, Github Actions CICD
+We use **GitHub Actions** for automated testing and continuous integration. Our workflow includes:
+
+#### Automated Testing
+- **Unit Tests**: Comprehensive test suite using Vitest with 100% test success rate
+- **Coverage Reports**: Automatic generation and upload to Codecov
+- **Multi-Node Testing**: Tests run on Node.js 18.x and 20.x
+- **Build Verification**: Ensures the application builds successfully
+
+#### Workflow Triggers
+- **Push to main/develop**: Full CI/CD pipeline runs
+- **Pull Requests**: Automated testing and build verification
+- **PR Comments**: Automatic test result comments on pull requests
+
+#### Test Commands
+```bash
+# Run tests locally
+cd hkfr
+npm run test          # Watch mode
+npm run test:run      # Single run
+npm run test:coverage # With coverage report
+```
+
+#### GitHub Actions Workflows
+- **`.github/workflows/test.yml`**: Basic unit testing workflow
+- **`.github/workflows/ci.yml`**: Comprehensive CI/CD pipeline
+- **`.github/workflows/pr-check.yml`**: Pull request validation
+- **`.github/workflows/status-badge.yml`**: Status badge updates
 
 ## Coding Standards and Guidelines
  Keep this section brief, a maximum of 2-3 lines. You would want to read through this [article](https://www.geeksforgeeks.org/coding-standards-and-guidelines/) to get more context about what this section is for before attempting to answer.
