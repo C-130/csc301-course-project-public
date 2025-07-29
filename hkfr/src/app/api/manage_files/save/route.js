@@ -29,7 +29,7 @@ export async function PATCH(request) {
 
         const fileExtension = path.extname(fileName).toLowerCase();
         const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
-        const file = bucket.file(document.filePath);
+        const file = bucket.file(`${decoded._id}/${document._id}.md`);
 
         // Check if the file extension matches the document type
         if (fileExtension !== document.fileType) {

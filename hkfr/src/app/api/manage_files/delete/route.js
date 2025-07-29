@@ -23,7 +23,7 @@ export async function DELETE(request) {
         if (!toDelete) {
             return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
         }
-        await storage.bucket(process.env.USER_UPLOADS_BUCKET).file(toDelete.filePath).delete();
+        await storage.bucket(process.env.USER_UPLOADS_BUCKET).file(`${decoded._id}/${toDelete._id}.md`).delete();
         return NextResponse.json({ toDelete }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

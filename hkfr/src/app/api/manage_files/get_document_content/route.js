@@ -28,7 +28,7 @@ export async function GET(request) {
             return NextResponse.json({ error: "Document not found or access denied." }, { status: 404 });
         }
         const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
-        const file = bucket.file(document.filePath);
+        const file = bucket.file(`${decoded._id}/${document._id}.md`);
         const fileExists = await file.exists();
         // Check if file exists
         if (!fileExists) {

@@ -29,8 +29,19 @@ export async function POST(request) {
             return NextResponse.json({ error: "Filename already exists" }, { status: 409 });
         }
 
+        const newDoc = await documents.insertOne({
+            filename: file.name,
+            fileSize: file.size,
+            fileType: file.type,
+            uploader: decoded._id,
+            access: [decoded._id],
+            usage: usage,
+            createdAt: new Date(),
+            changedAt: new Date(),
+        });
+
         const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
-        const fileObjName = `${decoded.id}/${file.name}`
+        const fileObjName = `${decoded._id}/${newDoc.insertedId}.md`
         const fileObj = bucket.file(fileObjName);
         const fileStream = Readable.from(file.stream());
         const gcsWriteStream = fileObj.createWriteStream({
@@ -50,19 +61,9 @@ export async function POST(request) {
             });
         });
 
-        const newDoc = await documents.insertOne({
-            filename: file.name,
-            filePath: fileObjName,
-            fileSize: file.size,
-            fileType: file.type,
-            uploader: decoded._id,
-            access: [decoded._id],
-            usage: usage,
-            createdAt: new Date(),
-            changedAt: new Date(),
-        });
         return NextResponse.json({ newDoc }, {status: 201});
     } catch (error) {
+        console.error("Upload route error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

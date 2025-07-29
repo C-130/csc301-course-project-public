@@ -25,7 +25,7 @@ export async function GET(request) {
             return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
         }
         const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
-        const fileToDownload = bucket.file(toDownload.filePath);
+        const fileToDownload = bucket.file(`${decoded._id}/${toDownload._id}.md`);
         const stream = fileToDownload.createReadStream();
         return new Response(stream, {
             status: 200,

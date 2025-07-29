@@ -33,7 +33,7 @@ export async function GET(request) {
 
         const fileName = document.filename;
         const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
-        const fileToDownload = bucket.file(document.filePath);
+        const fileToDownload = bucket.file(`${decoded._id}/${document._id}.md`);
         const stream = fileToDownload.createReadStream();
 
         const args = ['-f', 'markdown', '-t', 'pdf'];
