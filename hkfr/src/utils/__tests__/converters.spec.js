@@ -12,7 +12,7 @@ describe('Converter Utils', () => {
     const html = '<h1>Title</h1><p>Paragraph with <strong>bold</strong> and <em>italic</em>.</p>'
     const md = htmlToMarkdown(html).trim()
     expect(md).toContain('# Title')
-    expect(md).toContain('Paragraph with **bold** and _italic_.')
+    expect(md).toContain('Paragraph with **bold** and *italic*.')
   })
 
   it('should convert Markdown back to HTML correctly', () => {
@@ -29,7 +29,7 @@ describe('Converter Utils', () => {
     const md = htmlToMarkdown(originalHtml).trim()
     const roundtripHtml = markdownToHtml(md)
     // Markdown should render the link syntax
-    expect(md).toBe('Test [link](https://test.com) and _emphasis_.')
+    expect(md).toBe('Test [link](https://test.com) and *emphasis*.')
     // Round‑trip HTML must contain the original link and emphasis
     expect(roundtripHtml).toContain('<a href="https://test.com">link</a>')
     expect(roundtripHtml).toContain('<em>emphasis</em>')

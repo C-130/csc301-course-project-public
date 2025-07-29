@@ -6,10 +6,10 @@ import showdown          from 'showdown'
 
 // — HTML → Markdown —
 const turndownService = new TurndownService({
-  headingStyle:     'atx',     // “# H1” style
-  codeBlockStyle:   'fenced',  // ``` code ```
-  bulletListMarker: '-',       // use '-' for lists
-  emDelimiter:      '*',       // use *asterisks* for italics
+  headingStyle:     'atx',     
+  codeBlockStyle:   'fenced',  
+  bulletListMarker: '-',       
+  emDelimiter:      '*',       
 })
 turndownService.use(gfm)
 
@@ -20,7 +20,6 @@ turndownService.addRule('imageHtml', {
 
 turndownService.addRule('blankLine', {
   filter: node => {
-    // Only match paragraphs containing exactly a <br> or empty
     const html = node.innerHTML.trim().toLowerCase();
     return node.nodeName.toLowerCase() === 'p' && (html === '<br>' || html === '');
   },
@@ -45,7 +44,6 @@ turndownService.addRule('inlineStyle', {
   }
 })
 
-// Ensure blockquotes are converted to Markdown '>' syntax
 turndownService.addRule('blockquote', {
   filter: 'blockquote',
   replacement: (content) => {
