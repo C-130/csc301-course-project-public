@@ -92,6 +92,7 @@ export default function EditorPage() {
 
       const data = await response.json();
       setCurrentDocument({
+        id: fileId,
         filename: data.filename,
         fileType: data.fileType,
         content: data.content
@@ -123,7 +124,7 @@ export default function EditorPage() {
         },
         credentials: "include",
         body: JSON.stringify({
-          filename: currentDocument.filename,
+          fileId: currentDocument.id,
           content: content
         })
       });
@@ -236,8 +237,8 @@ export default function EditorPage() {
       </div>
 
       {/* Export Popup Overlay */}
-      <ExportPopup open={exportPopupOpen} onClose={() => setExportPopupOpen(false)} />
-      
+      <ExportPopup open={exportPopupOpen} onClose={() => setExportPopupOpen(false)} documentId={currentDocument?.id} />
+
       {/* Toolbar */}
       <div className="flex gap-4 mb-8 border-b pb-4 w-full max-w-3xl justify-center">
         {toolbarIcons.map((item) => (

@@ -5,7 +5,7 @@ import exportDocx from '../../../public/export_docx_symbol.svg';
 import exportFullEllipse from '../../../public/export_full_ellipse.svg';
 import exportHalfEllipse from '../../../public/export_half_ellipse.svg';
 
-export default function ExportPopup({ open, onClose }) {
+export default function ExportPopup({ open, onClose, id }) {
   const [isVisible, setIsVisible] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -24,6 +24,38 @@ export default function ExportPopup({ open, onClose }) {
   }, [open,isVisible]);
 
   if (!isVisible) return null;
+
+  const handlePdf = async () => {
+    try {
+      const response = await fetch("/api/manage_files/export", {
+        method: "POST",
+        body: JSON.stringify({
+          documentId: id,
+        }),
+        headers: {
+          "Content-Type": "application/json"
+        },
+        credentials: "include"
+      });
+
+      if (!response.ok) {
+        const errorMsg = await response.json().then(body => body.error);
+        alert(errorMsg);
+      } else {
+        // Handle successful PDF export
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "report.pdf";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+    } catch (error) {
+      alert('PDF export failed. Please try again.');
+    }
+  }
 
   const handleClose = () => {
     setIsClosing(true);
@@ -58,9 +90,11 @@ export default function ExportPopup({ open, onClose }) {
         <div className="flex gap-8 w-full justify-center z-10">
           {/* PDF */}
           <div className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer">
-            <Image src={exportPdf} alt="PDF" width={60} height={60} className="mb-4" />
-            <span className="text-2xl font-bold text-gray-800 mb-2">PDF</span>
-            <span className="text-gray-400 text-base">Download as PDF file</span>
+            <button onClick={handlePdf} className="flex flex-col items-center w-full">
+              <Image src={exportPdf} alt="PDF" width={60} height={60} className="mb-4" />
+              <span className="text-2xl font-bold text-gray-800 mb-2">PDF</span>
+              <span className="text-gray-400 text-base">Download as PDF file</span>
+            </button>
           </div>
           {/* DOCX */}
           <div className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer">
