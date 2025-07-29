@@ -38,7 +38,7 @@ export default function ReportPopup({ open, onClose, onNewFileSuccess }) {
       const response = await fetch("/api/manage_files/create", {
         method: "POST",
         body: JSON.stringify({
-          filename: "New Report.md",
+          filename: "New Report",
           fileType: "resource"
         }),
         credentials: "include"
