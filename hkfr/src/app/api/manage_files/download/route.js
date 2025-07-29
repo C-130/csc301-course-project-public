@@ -18,11 +18,11 @@ export async function GET(request) {
     }
     try {
         const { searchParams } = new URL(request.url);
-        const filename = searchParams.get('filename');
+        const fileId = searchParams.get('fileId');
         const documents = database.collection('documents');
-        const toDownload = await documents.findOne({ filename: filename, uploader: decoded._id, usage: 'resource' });
+        const toDownload = await documents.findOne({ _id: fileId, uploader: decoded._id, usage: 'resource' });
         if (!toDownload) {
-            return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
+            return NextResponse.json({ error: "File doesn't exist." }, { status: 404 });
         }
         const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
         const fileToDownload = bucket.file(`${decoded._id}/${toDownload._id}.md`);

@@ -17,8 +17,8 @@ export async function GET(request) {
         return NextResponse.json({ error: "Access Denied" }, { status: 403 });
     }
     try {
-        const body = await request.json();
-        const { documentId } = body;
+        const { searchParams } = new URL(request.url);
+        const documentId = searchParams.get('fileId');
         if (!documentId) {
             return NextResponse.json({ error: "Document ID is required." }, { status: 400 });
         }

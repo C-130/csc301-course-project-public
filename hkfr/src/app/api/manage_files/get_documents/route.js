@@ -19,7 +19,7 @@ export async function GET(request) {
         const targetDocs = await documents.find({ uploader: decoded._id, usage: "resource" }).sort({ filename: 1 }).toArray();
         const result = targetDocs.map((obj) => {
             return {
-                id: obj._id,
+                _id: obj._id,
                 filename: obj.filename, 
                 fileSize: obj.fileSize, 
                 createdAt: obj.createdAt,

@@ -76,10 +76,10 @@ export default function EditorPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [hasUnsavedChanges]);
 
-  const loadDocument = async (docFilename) => {
+  const loadDocument = async (fileId) => {
     setIsLoading(true);
     try {
-      const response = await fetch(`/api/manage_files/get_document_content?filename=${encodeURIComponent(docFilename)}`, {
+      const response = await fetch(`/api/manage_files/get_document_content?fileId=${encodeURIComponent(fileId)}`, {
         method: "GET",
         credentials: "include"
       });
