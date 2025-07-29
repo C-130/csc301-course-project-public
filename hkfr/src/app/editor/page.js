@@ -4,6 +4,9 @@
 import Image from "next/image";
 import { useRef, useState, useEffect } from "react";
 import ExportPopup from "../ui/ExportPopup";
+import RoundTripDebugPanel from "./debug.js";
+
+
 
 const toolbarIcons = [
   { icon: "editor_undo.svg", command: "undo" },
@@ -520,6 +523,7 @@ else if (item.command === "formatBlock" && item.value === "blockquote") {
       >
         Export
       </button>
+      <RoundTripDebugPanel editorRef={editorRef} />
       <ExportPopup
         open={exportPopupOpen}
         onClose={() =>
