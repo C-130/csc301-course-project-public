@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
-import { rm } from "fs/promises";
+import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
+import { ObjectId } from "mongodb";
 
 export async function DELETE(request) {
     const token = request.cookies.get('token')?.value;
@@ -18,12 +19,12 @@ export async function DELETE(request) {
     try {
         const documents = database.collection('documents');
         const { searchParams } = new URL(request.url);
-        const filename = searchParams.get('filename');
-        const toDelete = await documents.findOneAndDelete({ filename: filename, uploaderEmail: decoded.email, usage: "resource" });
+        const fileId = searchParams.get('fileId');
+        const toDelete = await documents.findOneAndDelete({ _id: new ObjectId(fileId), uploader: decoded._id, usage: "resource" });
         if (!toDelete) {
-            return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
+            return NextResponse.json({ error: "File doesn't exist." }, { status: 404 });
         }
-        await rm(toDelete.filePath);
+        await storage.bucket(process.env.USER_UPLOADS_BUCKET).file(`${decoded._id}/${toDelete._id}.md`).delete();
         return NextResponse.json({ toDelete }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

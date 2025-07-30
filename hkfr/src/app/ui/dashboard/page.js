@@ -77,11 +77,7 @@ export default function DashboardPage() {
           <ReportPopup 
             open={showReportPopup} 
             onClose={() => setShowReportPopup(false)} 
-            onBlankClick={() => {
-              setShowReportPopup(false);
-              router.push('/editor');
-            }}
-            onUploadSuccess={() => setRefreshDocs(x => x + 1)}
+            onNewFileSuccess={() => setRefreshDocs(x => x + 1)}
           />
         </div>
 
@@ -91,11 +87,11 @@ export default function DashboardPage() {
           {documents.length > 0 ? (
             <ul className="space-y-4">
               {documents.map(doc => (
-                <li key={doc.id}>
+                <li key={doc._id}>
                   <div className="flex justify-between items-center p-4 bg-white round-lg shadow-sm">
                     <div>
-                      <Link href={`/ui/dashboard/document/${doc.id}`}>
-                        <h3 className="text-lg font-medium text-gray-800">{doc.filename}</h3>
+                      <Link href={`/editor?fileId=${encodeURIComponent(doc._id)}`}>
+                        <h3 className="text-lg font-medium text-gray-800 hover:text-blue-600 transition-colors">{doc.filename}</h3>
                       </Link>
                       <p className="text-sm text-gray-500">Created on {(new Date(doc.createdAt)).toLocaleDateString()}</p>
                     </div>

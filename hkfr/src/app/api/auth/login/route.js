@@ -45,7 +45,7 @@ export async function POST(request) {
         }
 
         const payload = {
-            id: user._id,
+            _id: user._id,
             email: user.email,
             role: user.role,
             expiresAt: Math.floor(Date.now() / 1000) + getTokenExpiry(true),

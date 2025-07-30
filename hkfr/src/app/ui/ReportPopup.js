@@ -4,7 +4,7 @@ import reportBlank from '../../../public/report_blank_icon.svg';
 import reportTemplates from '../../../public/report_templates_icon.svg';
 import reportUpload from '../../../public/report_upload_icon.svg';
 
-export default function ReportPopup({ open, onClose, onBlankClick, onUploadSuccess }) {
+export default function ReportPopup({ open, onClose, onNewFileSuccess }) {
   const [isVisible, setIsVisible] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -33,20 +33,42 @@ export default function ReportPopup({ open, onClose, onBlankClick, onUploadSucce
     }, 250); // match fade-out duration
   };
 
-  const handleBlank = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      setIsVisible(false);
-      setIsClosing(false);
-      onBlankClick();
-    }, 250);
+  const handleBlank = async () => {
+    try {
+      const response = await fetch("/api/manage_files/create", {
+        method: "POST",
+        body: JSON.stringify({
+          filename: "New Report",
+          fileType: "resource"
+        }),
+        credentials: "include"
+      });
+      
+      if (!response.ok) {
+        const errorMsg = await response.json().then(body => body.error);
+        alert(errorMsg);
+      } else {
+        // Close popup and refresh documents
+        setIsClosing(true);
+        setTimeout(() => {
+          setIsVisible(false);
+          setIsClosing(false);
+          onClose();
+          if (onNewFileSuccess) {
+            onNewFileSuccess();
+          }
+        }, 250);
+      }
+    } catch (error) {
+      alert('Blank report creation failed. Please try again.');
+    }
   };
 
   const handleUpload = async () => {
     // Create a hidden file input
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
-    fileInput.accept = '.pdf,.docx,.doc';
+    fileInput.accept = '.docx,.doc,.txt,.md';
     fileInput.style.display = 'none';
     
     // Handle file selection
@@ -81,8 +103,8 @@ export default function ReportPopup({ open, onClose, onBlankClick, onUploadSucce
               setIsVisible(false);
               setIsClosing(false);
               onClose();
-              if (onUploadSuccess) {
-                onUploadSuccess();
+              if (onNewFileSuccess) {
+                onNewFileSuccess();
               }
             }, 250);
           }
@@ -151,7 +173,7 @@ export default function ReportPopup({ open, onClose, onBlankClick, onUploadSucce
           >
             <Image src={reportUpload} alt="Upload" width={60} height={60} className="mb-4" />
             <span className="text-2xl font-bold text-gray-800 mb-2">Upload</span>
-            <span className="text-gray-400 text-base">Upload your own report in PDF, DOCX</span>
+            <span className="text-gray-400 text-base">Upload your own report in DOCX, DOC, MD, or TXT</span>
           </button>
         </div>
       </div>

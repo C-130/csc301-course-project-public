@@ -35,8 +35,8 @@ export async function handleSubmit(evt, fileUpload, usage, updateState) {
   }
 };
 
-export async function handleDelete(name, updateState) {
-  const response = await fetch(`/api/manage_files/delete?filename=${encodeURIComponent(name)}`, {
+export async function handleDelete(id, updateState) {
+  const response = await fetch(`/api/manage_files/delete?fileId=${encodeURIComponent(id)}`, {
     method: "DELETE",
     credentials: "include"
   });
@@ -48,8 +48,8 @@ export async function handleDelete(name, updateState) {
   }
 }
 
-export async function handleDownload(name) {
-  const response = await fetch(`/api/manage_files/download?filename=${encodeURIComponent(name)}`, {
+export async function handleDownload(id) {
+  const response = await fetch(`/api/manage_files/download?fileId=${encodeURIComponent(id)}`, {
     method: "GET",
     credentials: "include"
   });

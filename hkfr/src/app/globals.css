@@ -54,3 +54,24 @@ body {
 .popup-animate-out {
   animation: popup-fade-out 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* Make lists render again inside the editor */
+.editor-content ul {
+  list-style-type: disc;    /* ● bullets */
+  margin-left: 1.25rem;     /* indent */
+  padding-left: 0;
+}
+
+.editor-content ol {
+  list-style-type: decimal; /* 1., 2., 3. */
+  margin-left: 1.25rem;
+  padding-left: 0;
+}
+
+/* Give blockquotes a visible left bar & spacing */
+.editor-content blockquote {
+  border-left: 4px solid #D1D5DB;  /* tailwind’s gray-300 */
+  padding-left: 1rem;
+  margin: 0.75rem 0;               /* vertical space */
+  color: #4B5563;                  /* gray-700 text */
+  font-style: italic;              /* optional italics */
+}
