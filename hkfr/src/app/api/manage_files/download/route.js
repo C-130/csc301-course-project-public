@@ -31,7 +31,7 @@ export async function GET(request) {
         return new Response(stream, {
             status: 200,
             headers: {
-                'Content-Type': 'application/octet-stream', 
+                'Content-Type': 'text/markdown', 
                 'Content-Disposition': `attachment; filename="download"; filename*=${encodeURIComponent(filename)}`,
             }
         });
