@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import path from "path";
+import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
 import { pandocPdf } from "@/utils/pandoc";
 import { ObjectId } from "mongodb";
@@ -19,8 +20,8 @@ export async function GET(request) {
     }
 
     try {
-        const body = await request.json();
-        const { documentId } = body;
+        const searchParams = new URL(request.url).searchParams;
+        const documentId = searchParams.get("documentId");
         if (!documentId) {
             return NextResponse.json({ error: "Document ID is required." }, { status: 400 });
         }

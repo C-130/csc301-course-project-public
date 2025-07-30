@@ -5,7 +5,7 @@ import exportDocx from '../../../public/export_docx_symbol.svg';
 import exportFullEllipse from '../../../public/export_full_ellipse.svg';
 import exportHalfEllipse from '../../../public/export_half_ellipse.svg';
 
-export default function ExportPopup({ open, onClose, id }) {
+export default function ExportPopup({ open, onClose, documentId }) {
   const [isVisible, setIsVisible] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -27,11 +27,8 @@ export default function ExportPopup({ open, onClose, id }) {
 
   const handlePdf = async () => {
     try {
-      const response = await fetch("/api/manage_files/export", {
+      const response = await fetch(`/api/manage_files/export?documentId=${documentId}`, {
         method: "GET",
-        body: JSON.stringify({
-          documentId: id,
-        }),
         headers: {
           "Content-Type": "application/json"
         },

@@ -647,7 +647,7 @@ else if (item.command === "formatBlock" && item.value === "blockquote") {
         onClose={() =>
           setExportPopupOpen(false)
         }
-        documentId={currentDocument?.id}
+        documentId={fileId}
       />
 
       <input
