@@ -13,10 +13,10 @@ const turndownService = new TurndownService({
 })
 turndownService.use(gfm)
 
-turndownService.addRule('imageHtml', {
-  filter: 'img',
-  replacement: (content, node) => node.outerHTML
-})
+// turndownService.addRule('imageHtml', {
+//   filter: 'img',
+//   replacement: (content, node) => node.outerHTML
+// })
 
 turndownService.addRule('blankLine', {
   filter: node => {
