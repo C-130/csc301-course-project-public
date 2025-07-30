@@ -1,0 +1,48 @@
+import { NextResponse } from "next/server";
+import { verifyToken } from "@/utils/auth";
+import { database } from "@/utils/db";
+import { ObjectId } from "mongodb";
+
+export async function PATCH(request) {
+    const token = request.cookies.get('token')?.value;
+    if (!token) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const decoded = verifyToken(token, true);
+    if (!decoded) {
+        return NextResponse.json({ error: "Invalid token" }, { status: 403 });
+    }
+    if (decoded.role !== "USER") {
+        return NextResponse.json({ error: "Access Denied" }, { status: 403 });
+    }
+    try {
+        const body = await request.json();
+        const reports = database.collection("reports");
+        const report = await reports.findOne({
+            _id: new ObjectId(body.id),
+            ownerEmail: decoded.email,
+        });
+        if (!report) {
+            return NextResponse.json({ error: "Permission denied or report doesn't exist." }, { status: 404 });
+        }
+        if (report.editorEmails.includes(body.email)) {
+            await reports.findOneAndUpdate({
+                _id: new ObjectId(body.id),
+            }, {
+                $pull: {editorEmails: body.email},
+            });
+            return NextResponse.json({ message: "Deleted editor." }, { status: 200 });
+        }
+        else if (report.viewerEmails.includes(body.email)) {
+            await reports.findOneAndUpdate({
+                _id: new ObjectId(body.id),
+            }, {
+                $pull: {viewerEmails: body.email},
+            });
+            return NextResponse.json({ message: "Deleted viewer." }, { status: 200 });
+        }
+        return NextResponse.json({ error: "Email to delete doesn't exist as a collaborator." }, { status: 422 });
+    } catch (error) {
+        return NextResponse.json({ error: "Internal Server Error." }, { status: 500 });
+    }
+}

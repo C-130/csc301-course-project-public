@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { verifyToken } from "@/utils/auth";
+import { database } from "@/utils/db";
+import { ObjectId } from "mongodb";
+
+export async function DELETE(reqest) {
+    const token = request.cookies.get('token')?.value;
+    if (!token) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const decoded = verifyToken(token, true);
+    if (!decoded) {
+        return NextResponse.json({ error: "Invalid token" }, { status: 403 });
+    }
+    if (decoded.role !== "USER") {
+        return NextResponse.json({ error: "Access Denied" }, { status: 403 });
+    }
+    try {
+        const reports = database.collection("reports");
+        const { searchParams } = new URL(reqest.url);
+        const reportId = searchParams.get("id");
+        const toDelete = await reports.findOneAndDelete({_id: new ObjectId(reportId), ownerEmail: decoded.email});
+        if (!toDelete) {
+            return NextResponse.json({ error: "No report under your ownership matches your delete request." }, { status: 404 });
+        }
+        return NextResponse.json({ name: toDelete.name }, { status: 200 });
+    } catch (error) {
+        return NextResponse.json( { error: "Internal Server Error" }, { status: 500 });
+    }
+}

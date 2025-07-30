@@ -41,6 +41,16 @@ export default function ReportPopup({ open, onClose, onBlankClick, onUploadSucce
       onBlankClick();
     }, 250);
   };
+  
+  // const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+  // const handleBlank = async () => {
+  //   setIsClosing(true);
+  //   await delay(250);
+  //   setIsVisible(false);
+  //   setIsClosing(false);
+  //   await onBlankClick();
+  // };
 
   const handleUpload = async () => {
     // Create a hidden file input

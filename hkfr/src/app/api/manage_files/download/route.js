@@ -1,4 +1,3 @@
-/* TO BE IMPLEMENTED */
 import { NextResponse } from "next/server";
 import { storage } from "@/utils/gcs";
 import { verifyToken } from "@/utils/auth";

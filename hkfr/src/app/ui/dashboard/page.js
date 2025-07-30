@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 
 import ReportPopup from "../ReportPopup";
 import { handleDownload, handleDelete } from "../fileHandlers";
+import BlankReportPopup from "../BlankReportPopup";
 
 /**
  * Renders the main dashboard page, allowing users to view, download, and delete their documents,
@@ -14,10 +15,11 @@ import { handleDownload, handleDelete } from "../fileHandlers";
 export default function DashboardPage() {
   const router = useRouter();
   const [documents, setDocuments] = useState([]);
-
+  const [reports, setReports] = useState([]);
+  const [refreshReports, setRefreshReports] = useState(0);
   const [showReportPopup, setShowReportPopup] = useState(false);
   const [refreshDocs, setRefreshDocs] = useState(0);
-
+  const [showBlankReportPopup, setShowBlankReportPopup] = useState(false);
   // TODO: replace with real API call
   // useEffect(() => {
   //   setDocuments([
@@ -41,6 +43,24 @@ export default function DashboardPage() {
     }
   };
 
+  const fetchReports = async () => {
+    const response = await fetch("/api/manage_reports/get_reports", {
+      method: "GET", 
+      credentials: "include"
+    });
+    if (!response.ok) {
+      const errorMsg = await response.json().then(body => body.error);
+      alert(errorMsg);
+    } else {
+      const reportArray = await response.json().then(body => body.reports);
+      setReports(reportArray);
+    }
+  }
+
+  useEffect(() => {
+    fetchReports();
+  }, [refreshReports]);
+
   useEffect(() => {
     fetchDocs();
   }, [refreshDocs]);
@@ -49,6 +69,19 @@ export default function DashboardPage() {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     router.push('/');
   };
+
+  const handleDeleteReport = async (reportId) => {
+    const response = await fetch(`/api/manage_reports/delete_report?id=${encodeURIComponent(reportId)}`, {
+      method: "DELETE", 
+      credentials: "include",
+    });
+    if (!response.ok) {
+      const errorMsg = await response.json().then(body => body.error);
+      alert(errorMsg);
+    } else {
+      setRefreshReports(x => x + 1);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -84,11 +117,53 @@ export default function DashboardPage() {
             onClose={() => setShowReportPopup(false)} 
             onBlankClick={() => {
               setShowReportPopup(false);
-              router.push('/editor');
+              setShowBlankReportPopup(true);
             }}
             onUploadSuccess={() => setRefreshDocs(x => x + 1)}
           />
         </div>
+        
+        {/* Popup for creating a blank report */}
+        {showBlankReportPopup && (
+          <BlankReportPopup reports={reports} setRefreshReports={setRefreshReports}/>
+        )}
+
+        {/* List of Existing Reports */}
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-700 mb-4">Your Reports</h2>
+          {reports.length > 0 ? (
+            <ul className="space-y-4">
+              {reports.map(report => (
+                <li key={report.id}>
+                  <div className="flex justify-between items-center p-4 bg-white round-lg shadow-sm">
+                    <div>
+                      <Link href={`/collaborative_editor?filename=${encodeURIComponent(report.id)}`}>
+                        <h3 className="text-lg font-medium text-gray-800 hover:text-blue-600 transition-colors">{report.name}</h3>
+                      </Link>
+                      <p className="text-sm text-gray-500">Your permission: {report.permission}</p>
+                      <p className="text-sm text-gray-500">Created on {(new Date(report.createdAt)).toLocaleDateString()}</p>
+                    </div>
+                    <div>
+                      <button 
+                        onClick={() => handleDeleteReport(report.id)}
+                        className="p-2 hover:bg-red-100 rounded"
+                        aria-label="Delete report"
+                      >
+                        <img 
+                          src="/dashboard_delete.svg" 
+                          alt="Delete" 
+                          className="w-5 h-5"
+                        />
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-gray-500">You have no reports yet.</p>
+          )}
+        </section>
 
         {/* List of Old Documents */}
         <section>
