@@ -49,7 +49,7 @@ export async function POST(request) {
         const emptyStream = Readable.from([]);
         const gcsWriteStream = fileObj.createWriteStream({
             resumable: true, 
-            contentType: fileType,
+            contentType: 'text/markdown',
         });
         await new Promise((resolve, reject) => {
             emptyStream

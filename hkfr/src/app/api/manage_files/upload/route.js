@@ -32,7 +32,7 @@ export async function POST(request) {
         const newDoc = await documents.insertOne({
             filename: file.name,
             fileSize: file.size,
-            fileType: file.type,
+            fileType: 'resource',
             uploader: decoded._id,
             access: [decoded._id],
             usage: usage,
@@ -46,7 +46,7 @@ export async function POST(request) {
         const fileStream = Readable.from(file.stream());
         const gcsWriteStream = fileObj.createWriteStream({
             resumable: true, 
-            contentType: file.type,
+            contentType: 'text/markdown',
         });
         await new Promise((resolve, reject) => {
             fileStream
