@@ -1,14 +1,13 @@
 useExternalSecrets: true
 
 externalSecrets:
-  MONGO_URL: hkfr-prod-mongo-url
+  MONGO: hkfr-prod-mongo-url
 
 serviceAccount:
   # Specifies whether a service account should be created
   create: true
-  
   annotations:
-    iam.gke.io/gcp-service-account: chkl-infra@csc301-chkl.iam.gserviceaccount.com
+    "iam.gke.io/gcp-service-account": "chkl-infra@csc301-chkl.iam.gserviceaccount.com"
 
 resources:
   # We usually recommend not to specify default resources and to leave this as a conscious
