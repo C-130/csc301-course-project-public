@@ -15,7 +15,7 @@ FROM node:20-alpine
 WORKDIR /app
 
 # Install Pandoc and LaTeX for PDF generation
-RUN apk add --no-cache pandoc texlive-xetex
+RUN apk add --no-cache pandoc texlive-full
 
 COPY package*.json ./
 RUN npm ci --production
