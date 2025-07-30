@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
+import { ObjectId } from "mongodb";
 
 export async function DELETE(request) {
     const token = request.cookies.get('token')?.value;
@@ -19,7 +20,7 @@ export async function DELETE(request) {
         const documents = database.collection('documents');
         const { searchParams } = new URL(request.url);
         const fileId = searchParams.get('fileId');
-        const toDelete = await documents.findOneAndDelete({ _id: fileId, uploader: decoded._id, usage: "resource" });
+        const toDelete = await documents.findOneAndDelete({ _id: new ObjectId(fileId), uploader: decoded._id, usage: "resource" });
         if (!toDelete) {
             return NextResponse.json({ error: "File doesn't exist." }, { status: 404 });
         }

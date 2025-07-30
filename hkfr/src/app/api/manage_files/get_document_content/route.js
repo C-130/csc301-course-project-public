@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import path from "path";
-import fs from "fs";
+import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
+import { ObjectId } from "mongodb";
 
 export async function GET(request) {
     const token = request.cookies.get('token')?.value;
@@ -23,7 +24,7 @@ export async function GET(request) {
             return NextResponse.json({ error: "Document ID is required." }, { status: 400 });
         }
         const documents = database.collection('documents');
-        const document = await documents.findOne({ _id: documentId });
+        const document = await documents.findOne({ _id: new ObjectId(documentId) });
         if (!document || !document.access.includes(decoded._id)) {
             return NextResponse.json({ error: "Document not found or access denied." }, { status: 404 });
         }

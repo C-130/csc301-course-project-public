@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { storage } from "@/utils/gcs";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
+import { ObjectId } from "mongodb";
 
 export async function GET(request) {
     const token = request.cookies.get('token')?.value;
@@ -20,7 +21,7 @@ export async function GET(request) {
         const { searchParams } = new URL(request.url);
         const fileId = searchParams.get('fileId');
         const documents = database.collection('documents');
-        const toDownload = await documents.findOne({ _id: fileId, uploader: decoded._id, usage: 'resource' });
+        const toDownload = await documents.findOne({ _id: new ObjectId(fileId), uploader: decoded._id, usage: 'resource' });
         if (!toDownload) {
             return NextResponse.json({ error: "File doesn't exist." }, { status: 404 });
         }

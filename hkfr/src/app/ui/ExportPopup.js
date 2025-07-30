@@ -28,7 +28,7 @@ export default function ExportPopup({ open, onClose, id }) {
   const handlePdf = async () => {
     try {
       const response = await fetch("/api/manage_files/export", {
-        method: "POST",
+        method: "GET",
         body: JSON.stringify({
           documentId: id,
         }),
@@ -53,6 +53,7 @@ export default function ExportPopup({ open, onClose, id }) {
         document.body.removeChild(a);
       }
     } catch (error) {
+      console.log(error);
       alert('PDF export failed. Please try again.');
     }
   }

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { Readable } from "stream";
 import { verifyToken } from "@/utils/auth";
 import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
+import { ObjectId } from "mongodb";
 
 export async function PATCH(request) {
     const token = request.cookies.get('token')?.value;
@@ -30,7 +30,7 @@ export async function PATCH(request) {
 
         // Check if file exists
         const file = await documents.findUnique({
-            where: { _id: fileId, uploader: decoded._id }
+            where: { _id: new ObjectId(fileId), uploader: decoded._id }
         });
         if (!file) {
             return NextResponse.json({ error: "File not found" }, { status: 404 });

@@ -6,6 +6,7 @@ import { useRef, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import ExportPopup from '../ui/ExportPopup';
 import RoundTripDebugPanel from "./debug.js";
+import { htmlToMarkdown, markdownToHtml } from "@/utils/converter";
 
 const toolbarIcons = [
   { icon: "editor_undo.svg", command: "undo" },
@@ -56,14 +57,14 @@ export default function EditorPage() {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   
   const searchParams = useSearchParams();
-  const filename = searchParams.get('filename');
+  const fileId = searchParams.get('fileId');
 
   // Load document content when component mounts
   useEffect(() => {
-    if (filename) {
-      loadDocument(filename);
+    if (fileId) {
+      loadDocument(fileId);
     }
-  }, [filename]);
+  }, [fileId]);
 
   // Auto-save functionality
   useEffect(() => {
@@ -103,17 +104,21 @@ export default function EditorPage() {
         return;
       }
 
+      
+
       const data = await response.json();
+      const htmlContent = markdownToHtml(data.content);
+
       setCurrentDocument({
         id: fileId,
         filename: data.filename,
         fileType: data.fileType,
-        content: data.content
+        content: htmlContent,
       });
 
       // Set the content in the editor
       if (editorRef.current) {
-        editorRef.current.innerHTML = data.content;
+        editorRef.current.innerHTML = htmlContent;
       }
     } catch (error) {
       console.error("Error loading document:", error);
@@ -129,16 +134,17 @@ export default function EditorPage() {
     setIsSaving(true);
     try {
       const content = editorRef.current.innerHTML;
+      const markdownContent = htmlToMarkdown(content);
       
-      const response = await fetch("/api/manage_files/save_document", {
-        method: "POST",
+      const response = await fetch("/api/manage_files/save", {
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
         credentials: "include",
         body: JSON.stringify({
-          fileId: currentDocument.id,
-          content: content
+          documentId: fileId,
+          content: markdownContent
         })
       });
 

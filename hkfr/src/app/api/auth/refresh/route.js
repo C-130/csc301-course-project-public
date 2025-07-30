@@ -14,7 +14,7 @@ export async function POST(request) {
 
     // Generate a new access token with the same payload
     const payload = {
-        id: token.id,
+        _id: token._id,
         email: token.email,
         role: token.role,
         expiresAt: Math.floor(Date.now() / 1000) + getTokenExpiry(true),

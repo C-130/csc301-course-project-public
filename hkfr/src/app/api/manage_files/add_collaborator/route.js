@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
+import { ObjectId } from "mongodb";
 
 export async function POST(request) {
     const token = request.cookies.get('token')?.value;
@@ -21,7 +22,7 @@ export async function POST(request) {
             return NextResponse.json({ error: "Document ID and collaborator email are required." }, { status: 400 });
         }
         const documents = database.collection('documents');
-        const document = await documents.findOne({ _id: documentId, uploader: decoded._id });
+        const document = await documents.findOne({ _id: new ObjectId(documentId), uploader: decoded._id });
         if (!document) {
             return NextResponse.json({ error: "Document not found or access denied." }, { status: 404 });
         }
@@ -30,7 +31,7 @@ export async function POST(request) {
         if (!collaborator) {
             return NextResponse.json({ error: "Collaborator not found." }, { status: 404 });
         }
-        await documents.updateOne({ _id: documentId }, { $addToSet: { access: collaborator._id } });
+        await documents.updateOne({ _id: new ObjectId(documentId) }, { $addToSet: { access: collaborator._id } });
         return NextResponse.json({ message: "Collaborator added successfully." }, { status: 200 });
     } catch (error) {
         console.error("Edit report route error:", error);
