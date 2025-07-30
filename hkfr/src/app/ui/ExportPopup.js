@@ -41,10 +41,13 @@ export default function ExportPopup({ open, onClose, documentId }) {
       } else {
         // Handle successful PDF export
         const blob = await response.blob();
+        const headers = response.headers;
+        const filename = headers.get("Content-Disposition")?.split("filename=")[1] || "report.pdf";
+        const name = decodeURIComponent(filename.replace(/"/g, '')); // Remove quotes if present
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "report.pdf";
+        a.download = name;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

@@ -45,7 +45,7 @@ export async function GET(request) {
         const response = new NextResponse(outputStream, {
             headers: {
                 'Content-Type': 'application/octet-stream', 
-                'Content-Disposition': `attachment; filename="download"; filename*=${encodeURIComponent(path.parse(fileName).name)}.pdf`,
+                'Content-Disposition': `attachment; filename=${encodeURIComponent(path.parse(fileName).name)}.pdf`,
             },
             status: 200
         });
