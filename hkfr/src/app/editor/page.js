@@ -1,8 +1,11 @@
+// src/app/editor/page.js
 "use client";
+
 import Image from "next/image";
 import { useRef, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import ExportPopup from '../ui/ExportPopup';
+import RoundTripDebugPanel from "./debug.js";
 
 const toolbarIcons = [
   { icon: "editor_undo.svg", command: "undo" },
@@ -11,14 +14,17 @@ const toolbarIcons = [
   { icon: "editor_italicize.svg", command: "italic" },
   { icon: "editor_underline.svg", command: "underline" },
   { icon: "editor_strikethrough.svg", command: "strikeThrough" },
+  { icon: "editor_h1.svg", feature: "fontSizePicker" },
+  { icon: "editor_h2.svg", feature: "colorPicker" },
+  { icon: "editor_h3.svg", feature: "tablePicker" },
+
   { icon: "editor_quotes.svg", command: "formatBlock", value: "blockquote" },
   { icon: "editor_bullet_points.svg", command: "insertUnorderedList" },
   { icon: "editor_numbered_list.svg", command: "insertOrderedList" },
   { icon: "editor_hyperlink.svg", command: "createLink" },
-  { icon: "editor_import_image.svg", command: null }, // Not implemented
-  { icon: "editor_revision_history.svg", command: null }, // Not implemented
-  { icon: "editor_sharing.svg", command: null }, // Not implemented
-  { icon: "editor_settings.svg", command: null }, // Not implemented
+  { icon: "editor_import_image.svg", feature: "insertImage" },
+  { icon: "editor_revision_history.svg", feature: "toggleHistory" },
+  { icon: "editor_settings.svg", feature: "toggleShare" },
 ];
 
 const activeStyleMap = {
@@ -30,9 +36,16 @@ const activeStyleMap = {
 
 export default function EditorPage() {
   const editorRef = useRef(null);
+  const wrapperRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const savedRangeRef = useRef(null);
+
   const [_, setRerender] = useState(false);
   const [activeFormats, setActiveFormats] = useState({});
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [history, setHistory] = useState([]);
+  const [pointer, setPointer] = useState(-1);
   const [collaborator, setCollaborator] = useState("");
   const [role, setRole] = useState("Editor");
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -150,215 +163,787 @@ export default function EditorPage() {
       setHasUnsavedChanges(true);
     }
   };
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [color, setColor] = useState("#000000");
+
+  const [showTableGrid, setShowTableGrid] = useState(false);
+  const [tableSize, setTableSize] = useState({ rows: 0, cols: 0 });
+
+  const [showFontSizeDropdown, setShowFontSizeDropdown] = useState(false);
+
+  const [popupPos, setPopupPos] = useState({ x: 0, y: 0 });
+
+  const [currentFontSize, setCurrentFontSize] = useState("3");
+
+  const lastSnapshotWordCount = useRef(0);
+  const lastSnapshotTime = useRef(Date.now());
+
+  const [selectedImg, setSelectedImg] = useState(null);
+  const resizeRef = useRef({
+    active: false,
+    corner: null,
+    origW: 0,
+    origH: 0,
+    startX: 0,
+    startY: 0,
+  });
 
   useEffect(() => {
-    const handleSelectionChange = () => {
-      if (!editorRef.current) return;
-      const formats = {
-        bold: document.queryCommandState("bold"),
-        italic: document.queryCommandState("italic"),
-        underline: document.queryCommandState("underline"),
-        strikeThrough: document.queryCommandState("strikeThrough"),
-      };
-      setActiveFormats(formats);
-      setRerender((r) => !r); // force re-render
-    };
-    document.addEventListener("selectionchange", handleSelectionChange);
-    return () => document.removeEventListener("selectionchange", handleSelectionChange);
+    const initial = editorRef.current?.innerHTML || "";
+    setHistory([initial]);
+    setPointer(0);
+
+    const text = editorRef.current?.innerText || "";
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    lastSnapshotWordCount.current = words;
+    lastSnapshotTime.current = Date.now();
+
+    document.execCommand("enableObjectResizing", false, true);
+    document.execCommand("enableInlineTableEditing", false, true);
   }, []);
 
-  const handleToolbarClick = (item) => {
-    if (item.icon === "editor_settings.svg") {
-      setSidebarOpen((open) => !open);
+  // update toolbar styles on selection
+  const updateActiveFormats = () => {
+    setActiveFormats({
+      bold: document.queryCommandState("bold"),
+      italic: document.queryCommandState("italic"),
+      underline: document.queryCommandState("underline"),
+      strikeThrough: document.queryCommandState("strikeThrough"),
+    });
+  };
+
+  // throttle snapshots: every 20 words or 3 minutes, TODO: figure out better system
+  const maybeRecordHistory = () => {
+    const text = editorRef.current?.innerText || "";
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    const now = Date.now();
+    if (
+      words - lastSnapshotWordCount.current >= 20 ||
+      now - lastSnapshotTime.current >= 3 * 60 * 1000
+    ) {
+      const html = editorRef.current.innerHTML;
+      setHistory((prev) => {
+        if (prev[prev.length - 1] !== html) {
+          lastSnapshotWordCount.current = words;
+          lastSnapshotTime.current = now;
+          setPointer(prev.length);
+          return [...prev, html];
+        }
+        return prev;
+      });
+    }
+  };
+
+  // selection-change → toolbar highlight
+  useEffect(() => {
+    document.addEventListener("selectionchange", updateActiveFormats);
+    return () =>
+      document.removeEventListener("selectionchange", updateActiveFormats);
+  }, []);
+
+  // Esc to close popups / cancel resize
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setHistoryOpen(false);
+        setSidebarOpen(false);
+        setExportPopupOpen(false);
+        setShowFontSizeDropdown(false);
+        setShowTableGrid(false);
+        setShowColorPicker(false);
+        setColor(false);
+
+
+        resizeRef.current.active = false;
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [historyOpen, sidebarOpen, exportPopupOpen]);
+
+
+  const handleKeyDown = (e) => {
+
+      // Exit blockquote on Enter
+  if (e.key === "Enter") {
+    const sel = window.getSelection();
+    if (sel.rangeCount) {
+      let node = sel.anchorNode;
+      if (node.nodeType === Node.TEXT_NODE) {
+        node = node.parentElement;
+      }
+      const bq = node.closest("blockquote");
+      if (bq) {
+        e.preventDefault();
+
+        const p = document.createElement("p");
+        p.innerHTML = "<br>";
+        bq.parentNode.insertBefore(p, bq.nextSibling);
+
+        const range = document.createRange();
+        range.setStart(p, 0);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        maybeRecordHistory();
+        return;
+      }
+    }
+  }
+  // ——— Unwrap blockquote on Backspace at its start ———
+ if (e.key === "Backspace") {
+   const sel = window.getSelection();
+   if (sel.rangeCount && sel.isCollapsed) {
+     let node = sel.anchorNode;
+     if (node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+     const bq = node.closest("blockquote");
+     if (bq) {
+       const offset = sel.anchorOffset;
+       if (offset === 0) {
+         e.preventDefault();
+         const parent = bq.parentNode;
+         const idx = Array.prototype.indexOf.call(parent.childNodes, bq);
+         while (bq.firstChild) parent.insertBefore(bq.firstChild, bq);
+         parent.removeChild(bq);
+         const newRange = document.createRange();
+         newRange.setStart(parent, idx);
+         newRange.collapse(true);
+         sel.removeAllRanges();
+         sel.addRange(newRange);
+         maybeRecordHistory();
+         return;
+       }
+     }
+   }
+ }
+
+    if (
+      (e.key === "Backspace" || e.key === "Delete") &&
+      selectedImg
+    ) {
+      e.preventDefault();
+      selectedImg.remove();
+      setSelectedImg(null);
+      maybeRecordHistory();
+    }
+  };
+
+  // toolbar commands
+  const handleToolbarClick = (item,e) => {
+    console.log("toolbar clicked:", item);
+    if (
+    item.feature === "colorPicker" ||
+    item.feature === "tablePicker" ||
+    item.feature === "fontSizePicker"
+  ) { // popup position rect
+    const rect = e.currentTarget.getBoundingClientRect();
+    setPopupPos({ x: rect.left, y: rect.bottom });
+  }
+    if (item.feature === "insertImage") {
+      fileInputRef.current?.click();
       return;
     }
-    if (!item.command) return;
-    if (item.command === "createLink") {
-      const url = prompt("Enter the URL:");
-      if (url) document.execCommand("createLink", false, url);
+    if (item.feature === "toggleHistory") {
+      setHistoryOpen((o) => !o);
       return;
     }
-    if (item.command === "formatBlock" && item.value) {
-      document.execCommand("formatBlock", false, item.value);
+    if (item.feature === "toggleShare") {
+      setSidebarOpen((o) => !o);
       return;
     }
-    document.execCommand(item.command, false, item.value || null);
-    setRerender((r) => !r);
+    if (item.feature === "colorPicker") {
+  setShowColorPicker(v => !v);
+  return;
+}
+if (item.feature === "tablePicker") {
+  const sel = window.getSelection();
+  if (sel.rangeCount) {
+     savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+   }
+  setShowTableGrid(v => !v);
+  return;
+}
+if (item.feature === "fontSizePicker") {
+  const size = document.queryCommandValue("fontSize") || "3";
+   setCurrentFontSize(size);
+   setShowFontSizeDropdown(v => !v);
+  return;
+}
+
+    if (item.command) {
+      // hyperlink
+      if (item.command === "createLink") {
+        const sel = window.getSelection();
+        let text = sel && !sel.isCollapsed ? sel.toString() : null;
+        if (!text) {
+          text = prompt("Enter link text:");
+          if (!text) return;
+        }
+        let url = prompt("Enter URL:");
+        if (!url) return;
+          // was using website link then url for some reason
+          if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(url)) {url = "https://" + url;}
+
+        document.execCommand(
+          "insertHTML",
+          false,
+          `<a href="${url}" target="_blank" style="color:#0066cc;text-decoration:underline;" title="${url}">${text}</a>`
+        );
+      }
+
+else if (item.command === "formatBlock" && item.value === "blockquote") {
+  editorRef.current.focus();
+  setTimeout(() => {
+    document.execCommand("formatBlock", false, "<blockquote>");
+    maybeRecordHistory();
+  }, 0);
+
+  return;
+}
+
+      // headings execCommand
+      else if (
+        item.command === "formatBlock" &&
+        item.value
+      ) {
+        document.execCommand(
+          "formatBlock",
+          false,
+          item.value
+        );
+      }
+      else if (
+        item.command === "insertUnorderedList" ||
+        item.command === "insertOrderedList"
+      ) {
+        editorRef.current.focus();
+        setTimeout(() => {
+          document.execCommand(item.command, false, null);
+          maybeRecordHistory();
+        }, 0);
+        return;
+      }
+      // default commands
+      else {
+        document.execCommand(item.command, false, null);
+      }
+
+      // refocus + snapshot
+      editorRef.current?.focus();
+      updateActiveFormats();
+      maybeRecordHistory();
+      setRerender((r) => !r);
+    }
+  };
+
+  // insert image via file
+  const onImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file?.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.execCommand(
+          "insertImage",
+          false,
+          reader.result
+        );
+        editorRef.current?.focus();
+        maybeRecordHistory();
+      };
+      reader.readAsDataURL(file);
+    }
+    e.target.value = "";
+  };
+
+  // detect image selection
+  const onEditorClick = (e) => {
+    const node = e.target;
+    if (node.tagName === "IMG") {
+      setSelectedImg(node);
+    } else {
+      setSelectedImg(null);
+    }
+  };
+
+  // begin image resize
+  const onHandleMouseDown = (corner, e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!selectedImg) return;
+    const rect =
+      selectedImg.getBoundingClientRect();
+    resizeRef.current = {
+      active: true,
+      corner,
+      origW: rect.width,
+      origH: rect.height,
+      startX: e.clientX,
+      startY: e.clientY,
+    };
+    document.addEventListener(
+      "mousemove",
+      onHandleMouseMove
+    );
+    document.addEventListener(
+      "mouseup",
+      onHandleMouseUp
+    );
+  };
+
+  // perform resize
+  const onHandleMouseMove = (e) => {
+    const s = resizeRef.current;
+    if (!s.active) return;
+    const dx = e.clientX - s.startX;
+    const dy = e.clientY - s.startY;
+    let newW = s.origW;
+    let newH = s.origH;
+    if (s.corner === "se") {
+      newW += dx;
+      newH += dy;
+    }
+    if (s.corner === "sw") {
+      newW -= dx;
+      newH += dy;
+    }
+    if (s.corner === "ne") {
+      newW += dx;
+      newH -= dy;
+    }
+    if (s.corner === "nw") {
+      newW -= dx;
+      newH -= dy;
+    }
+    if (selectedImg && newW > 20 && newH > 20) {
+      selectedImg.style.width = `${newW}px`;
+      selectedImg.style.height = `${newH}px`;
+      setRerender((r) => !r);
+    }
+  };
+
+  // finish resize
+  const onHandleMouseUp = () => {
+    resizeRef.current.active = false;
+    document.removeEventListener(
+      "mousemove",
+      onHandleMouseMove
+    );
+    document.removeEventListener(
+      "mouseup",
+      onHandleMouseUp
+    );
+    maybeRecordHistory();
+  };
+
+  // reposition handles on scroll
+  useEffect(() => {
+    const editorEl = editorRef.current;
+    const onScroll = () =>
+      setRerender((r) => !r);
+    editorEl?.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll);
+    return () => {
+      editorEl?.removeEventListener(
+        "scroll",
+        onScroll
+      );
+      window.removeEventListener(
+        "scroll",
+        onScroll
+      );
+    };
+  }, []);
+
+  // make <a> tags respond to Ctrl/Cmd+click
+  useEffect(() => {
+    const onLinkClick = (e) => {
+      const a = e.target;
+      if (a.tagName === "A") {
+        if (e.ctrlKey || e.metaKey) {
+          window.open(a.href, "_blank");
+        }
+        e.preventDefault();
+      }
+    };
+    const el = editorRef.current;
+    el?.addEventListener("click", onLinkClick);
+    return () =>
+      el?.removeEventListener("click", onLinkClick);
+  }, []);
+
+  // compute image-handle positions
+  const getHandleStyle = (corner) => {
+    if (!selectedImg || !wrapperRef.current)
+      return { display: "none" };
+    const wrapRect =
+      wrapperRef.current.getBoundingClientRect();
+    const imgRect =
+      selectedImg.getBoundingClientRect();
+    let x = 0,
+      y = 0;
+    if (corner === "nw") {
+      x = imgRect.left;
+      y = imgRect.top;
+    }
+    if (corner === "ne") {
+      x = imgRect.left + imgRect.width;
+      y = imgRect.top;
+    }
+    if (corner === "sw") {
+      x = imgRect.left;
+      y = imgRect.top + imgRect.height;
+    }
+    if (corner === "se") {
+      x = imgRect.left + imgRect.width;
+      y = imgRect.top + imgRect.height;
+    }
+    return {
+      position: "absolute",
+      width: "8px",
+      height: "8px",
+      background: "white",
+      border: "1px solid gray",
+      borderRadius: "50%",
+      cursor:
+        corner === "nw" || corner === "se"
+          ? "nwse-resize"
+          : "nesw-resize",
+      top: `${y - wrapRect.top - 4}px`,
+      left: `${x - wrapRect.left - 4}px`,
+      zIndex: 10,
+    };
+  };
+
+  // revert to history
+  const revertTo = (i) => {
+    const snap = history[i];
+    if (snap !== undefined) {
+      editorRef.current.innerHTML = snap;
+      setPointer(i);
+      setHistoryOpen(false);
+      editorRef.current?.focus();
+    }
   };
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center py-8 px-4 relative">
-      {/* Header with document info and save button */}
-      {/* <div className="absolute top-8 left-8 z-40 flex items-center gap-4"> */}
-      <div className="flex items-center gap-4">
-        {currentDocument && (
-          <div className="flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-lg">
-            <span className="font-semibold">Editing:</span>
-            <span>{currentDocument.filename}</span>
-            {hasUnsavedChanges && <span className="text-orange-600">•</span>}
+      <button
+        className="absolute top-8 left-8 flex items-center gap-2 bg-green-100 hover:bg-green-200 text-green-800 font-semibold px-5 py-2 rounded-lg shadow"
+        onClick={() =>
+          setExportPopupOpen(true)
+        }
+      >
+        Export
+      </button>
+      <RoundTripDebugPanel editorRef={editorRef} />
+      <ExportPopup
+        open={exportPopupOpen}
+        onClose={() =>
+          setExportPopupOpen(false)
+        }
+        documentId={currentDocument?.id}
+      />
+
+      <input
+        type="file"
+        accept="image/*"
+        ref={fileInputRef}
+        className="hidden"
+        onChange={onImageChange}
+      />
+
+      <div className="flex gap-4 mb-4 border-b pb-2 w-full max-w-3xl justify-center">
+        {/* ——— COLOR PICKER ——— */}
+        {showColorPicker && (
+          <input
+            type="color"
+            value={color}
+            onChange={e => {
+              const c = e.target.value;
+              setColor(c);
+              document.execCommand("foreColor", false, c);
+              editorRef.current?.focus();
+              maybeRecordHistory();
+            }}
+            style={{
+              position: "absolute",
+              top:  `${popupPos.y}px`,
+              left: `${popupPos.x}px`,
+              zIndex: 20,
+            }}
+          />
+        )}
+
+        {/* ——— TABLE GRID PICKER ——— */}
+        {showTableGrid && (
+          <div
+            className="absolute grid gap-1 p-2 bg-white border"
+            style={{
+              position: "absolute",
+              top:  `${popupPos.y}px`,
+              left: `${popupPos.x}px`,
+              gridTemplateColumns: "repeat(5, 20px)",
+              zIndex: 20,
+            }}
+          >
+            {console.log("🔲 Table grid visible, tableSize:", tableSize)}
+            {Array.from({ length: 25 }).map((_, idx) => {
+              const row = Math.floor(idx / 5) + 1;
+              const col = (idx % 5) + 1;
+              const highlight = row <= tableSize.rows && col <= tableSize.cols;
+              return (
+                <div
+                  key={idx}
+                  onMouseEnter={() => setTableSize({ rows: row, cols: col })}
+                   onMouseDown={e => {
+                     e.preventDefault();               // keep focus in the editor
+                     const { rows, cols } = tableSize;
+                     const range = savedRangeRef.current;
+                     if (!range) return;
+
+                    // build actual <table> node
+                    const table = document.createElement("table");
+                    table.style.borderCollapse = "collapse";
+                    for (let r = 0; r < rows; r++) {
+                      const tr = document.createElement("tr");
+                      for (let c = 0; c < cols; c++) {
+                        const td = document.createElement("td");
+                        td.appendChild(document.createElement("br"));
+                        td.style.border = "1px solid #000";
+                        td.style.padding = "4px";
+                        tr.appendChild(td);
+                      }
+                      table.appendChild(tr);
+                    }
+                    range.deleteContents();
+                    range.insertNode(table);
+                    range.setStartAfter(table);
+                    range.collapse(true);
+                    const sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+
+                    editorRef.current?.focus();
+                    maybeRecordHistory();
+                    console.log("📝 editor HTML now:", editorRef.current.innerHTML);
+                    setShowTableGrid(false);
+                  }}
+                  style={{
+                    width:  "20px",
+                    height: "20px",
+                    backgroundColor: highlight ? "#ddd" : "#fff",
+                    cursor: "pointer",
+                  }}
+                />
+              );
+            })}
           </div>
         )}
-        <button
-          className="flex items-center gap-2 bg-green-100 hover:bg-green-200 text-green-800 font-semibold px-5 py-2 rounded-lg shadow"
-          onClick={() => setExportPopupOpen(true)}
-          style={{ fontSize: '18px' }}
+
+       {showFontSizeDropdown && (
+        <select
+          value={currentFontSize}
+          onChange={e => {
+            setCurrentFontSize(e.target.value);
+            document.execCommand("fontSize", false, e.target.value);
+            editorRef.current?.focus();
+            maybeRecordHistory();
+            setShowFontSizeDropdown(false);
+          }}
+          className="absolute rounded"
+          style={{
+            position: "absolute",
+            top:    `${popupPos.y}px`,
+            left:   `${popupPos.x}px`,
+            zIndex: 20,
+            backgroundColor: "#333",
+            color:           "#fff",
+            padding:         "4px",
+            border:          "1px solid #555",
+            minWidth:        "100px",
+          }}
         >
-          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M12 16V4M12 16l-4-4m4 4l4-4" stroke="#388e3c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><rect x="4" y="16" width="16" height="4" rx="2" fill="#388e3c"/></svg>
-          Export
-        </button>
-        {currentDocument && (
-          <button
-            className={`flex items-center gap-2 font-semibold px-5 py-2 rounded-lg shadow ${
-              isSaving 
-                ? 'bg-gray-100 text-gray-600' 
-                : 'bg-blue-100 hover:bg-blue-200 text-blue-800'
-            }`}
-            onClick={saveDocument}
-            disabled={isSaving}
-            style={{ fontSize: '18px' }}
-          >
-            {isSaving ? (
-              <>
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600"></div>
-                Saving...
-              </>
-            ) : (
-              <>
-                <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
-                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <polyline points="17,21 17,13 7,13 7,21" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <polyline points="7,3 7,8 15,8" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-                Save
-              </>
-            )}
-          </button>
-        )}
-      </div>
+          <option value="1">8 pt</option>
+          <option value="2">10 pt</option>
+          <option value="3">12 pt</option>
+          <option value="4">14 pt</option>
+          <option value="5">18 pt</option>
+          <option value="6">24 pt</option>
+          <option value="7">36 pt</option>
+          <option value="8">48 pt</option>
+          <option value="9">72 pt</option>
+        </select>
+      )}
 
-      {/* Export Popup Overlay */}
-      <ExportPopup open={exportPopupOpen} onClose={() => setExportPopupOpen(false)} documentId={currentDocument?.id} />
 
-      {/* Toolbar */}
-      <div className="flex gap-4 mb-8 border-b pb-4 w-full max-w-3xl justify-center">
+
         {toolbarIcons.map((item) => (
           <button
             key={item.icon}
-            type="button"
-            onClick={() => handleToolbarClick(item)}
-            className={`p-1 rounded hover:bg-gray-100 transition ${
-              activeStyleMap[item.command] && activeFormats[item.command] ? "bg-gray-200" : ""
+            onMouseDown={(e) => {
+              e.preventDefault();
+              handleToolbarClick(item,e);
+            }}
+            className={`p-1 rounded transition hover:bg-gray-100 active:bg-gray-200 focus:outline-none ${
+              activeStyleMap[item.command] &&
+              activeFormats[item.command]
+                ? "bg-gray-200"
+                : ""
             }`}
+            title={item.command || item.feature}
             tabIndex={-1}
           >
             <Image
               src={`/${item.icon}`}
-              alt={item.icon.replace("editor_", "").replace(".svg", "")}
-              width={28}
-              height={28}
+              alt={item.icon}
+              width={24}
+              height={24}
             />
           </button>
         ))}
       </div>
 
-      {/* Editor Content */}
-      <div className="flex justify-center w-full">
-        <div className="bg-white rounded-lg shadow-xl p-8 w-[816px] h-[1056px] flex flex-col border border-gray-200">
-          {isLoading ? (
-            <div className="flex-1 flex items-center justify-center">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto mb-4"></div>
-                <p className="text-gray-600">Loading document...</p>
-              </div>
-            </div>
-          ) : (
-            <div
-              ref={editorRef}
-              contentEditable
-              suppressContentEditableWarning
-              className="flex-1 outline-none text-gray-800 text-base"
-              style={{ minHeight: "100%" }}
-              spellCheck={true}
-              onInput={handleContentChange}
-            >
-              {!currentDocument && (
-                <>
-                  <h1>Heading1</h1>
-                  <h2>Heading2</h2>
-                  <h3>Heading3</h3>
-                  <h1>Heading1</h1>
-                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quis lobortis nisl cursus bibendum sit nulla accumsan sodales ornare. At urna viverra non suspendisse neque, lorem. Pretium condimentum pellentesque gravida id etiam sit sed arcu euismod. Rhoncus proin orci duis scelerisque molestie cursus tincidunt aliquam.</p>
-                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quis lobortis nisl cursus bibendum sit nulla accumsan sodales ornare. At urna viverra non suspendisse neque, lorem. Pretium condimentum pellentesque gravida id etiam sit sed arcu euismod. Rhoncus proin orci duis scelerisque molestie cursus tincidunt aliquam.</p>
-                </>
-              )}
-            </div>
-          )}
+      <div ref={wrapperRef} className="relative">
+        <div
+          ref={editorRef}
+          contentEditable
+          suppressContentEditableWarning
+          spellCheck
+          onKeyDown={handleKeyDown}
+          onClick={onEditorClick}
+          onInput={() => {
+            updateActiveFormats();
+            maybeRecordHistory();
+            setRerender((r) => !r);
+            handleContentChange();
+          }}
+          onKeyUp={updateActiveFormats}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer.files[0];
+            if (f?.type.startsWith("image/")) {
+              const reader = new FileReader();
+              reader.onload = () => {
+                document.execCommand(
+                  "insertImage",
+                  false,
+                  reader.result
+                );
+                maybeRecordHistory();
+              };
+              reader.readAsDataURL(f);
+            }
+          }}
+          className="editor-content bg-white rounded-lg shadow-xl p-8 w-[816px] h-[1056px] flex flex-col border border-gray-200 overflow-auto text-gray-900 text-base outline-none"
+        >
+          <h1>Heading1</h1>
+          <p>Start writing...</p>
         </div>
+        {["nw", "ne", "sw", "se"].map((corner) => (
+          <div
+            key={corner}
+            onMouseDown={(e) =>
+              onHandleMouseDown(corner, e)
+            }
+            style={getHandleStyle(corner)}
+          />
+        ))}
       </div>
 
-      {/* Sidebar Overlay */}
-      <div className="fixed inset-0 pointer-events-none flex justify-end z-50">
-        <div 
-          className={`w-[500px] h-full bg-[#f6f6fa] shadow-lg p-8 flex flex-col relative pointer-events-auto transform transition-transform duration-300 ease-in-out ${
-            sidebarOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}
-        >
-          {/* Close Icon */}
-          <button
-            className="absolute top-6 right-6 p-2 hover:bg-gray-200 rounded-full"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <Image src="/editor_close.svg" alt="Close" width={24} height={24} />
-          </button>
-          {/* Title */}
-          <h2
-            className="mb-6 mt-2 text-gray-800 font-semibold"
-            style={{ fontFamily: 'Inter, Arial, Helvetica, sans-serif', fontSize: '32px' }}
-          >
-            Share &quot;{currentDocument?.filename || 'Test Report'}&quot;
-          </h2>
-          {/* Collaborator Input */}
-          <input
-            type="text"
-            placeholder="Add collaborators by email, username, etc."
-            className="w-full rounded-lg bg-white border border-gray-200 px-4 py-3 mb-4 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-200"
-            value={collaborator}
-            onChange={e => setCollaborator(e.target.value)}
-          />
-          {/* Role Dropdown */}
-          <div className="relative mb-8">
+      {historyOpen && (
+        <aside className="fixed right-0 top-0 h-full w-64 bg-gray-50 border-l shadow-lg z-50 flex flex-col font-sans text-base">
+          <header className="flex items-center justify-between p-4 border-b bg-gray-100">
+            <h2 className="text-lg font-semibold text-gray-900">
+              History
+            </h2>
             <button
-              className="w-full flex items-center rounded-lg bg-white border border-gray-200 px-6 py-5 text-gray-700 focus:outline-none relative text-xl"
-              onClick={() => setDropdownOpen(v => !v)}
-              type="button"
+              onClick={() => setHistoryOpen(false)}
+              className="text-gray-700 hover:text-gray-900"
+              aria-label="Close history"
             >
-              <span className="absolute left-6 top-1/2 -translate-y-1/2"><Image src="/editor_sidebar_dropdown.svg" alt="Dropdown" width={28} height={28} /></span>
-              <span className="mx-auto absolute left-0 right-0 text-center pointer-events-none text-lg">{role}</span>
+              ×
             </button>
-            {dropdownOpen && (
-              <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow z-10">
-                {['Editor', 'Viewer', 'Commenter'].map(r => (
-                  <div
-                    key={r}
-                    className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${role === r ? 'font-semibold text-green-700' : ''}`}
-                    onClick={() => { setRole(r); setDropdownOpen(false); }}
-                  >
-                    {r}
-                  </div>
-                ))}
-              </div>
-            )}
+          </header>
+          <div className="overflow-auto flex-1 p-2 bg-white">
+            {history.map((_, i) => (
+              <button
+                key={i}
+                className={`block w-full text-left px-3 py-1 mb-1 rounded hover:bg-gray-100 ${
+                  pointer === i
+                    ? "bg-gray-200 font-semibold text-gray-900"
+                    : "text-gray-800"
+                }`}
+                onClick={() => revertTo(i)}
+              >
+                Version {i + 1}
+              </button>
+            ))}
           </div>
-          {/* Done Button */}
-          <button
-            className="flex items-center justify-center gap-2 border border-gray-300 rounded-lg px-8 py-3 text-green-700 font-semibold text-lg hover:bg-green-50 transition mt-auto"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <Image src="/editor_sidebar_+.svg" alt="Done" width={40} height={40} />
-            Done
-          </button>
+        </aside>
+      )}
+
+      {sidebarOpen && (
+        <div className="fixed inset-0 flex justify-end z-40">
+          <div className="w-80 h-full bg-gray-50 shadow-lg p-6 font-sans text-base">
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="mb-4 text-xl text-gray-700 hover:text-gray-900"
+              aria-label="Close share"
+            >
+              ×
+            </button>
+            <h2 className="text-xl font-semibold mb-2 text-gray-900">
+              Share
+            </h2>
+            <input
+              type="text"
+              placeholder="Collaborator email"
+              className="w-full border p-2 rounded mb-4 text-gray-900"
+              value={collaborator}
+              onChange={(e) =>
+                setCollaborator(e.target.value)
+              }
+            />
+            <div className="relative mb-4">
+              <button
+                className="w-full text-left border p-2 rounded text-gray-900"
+                onClick={() =>
+                  setDropdownOpen((v) => !v)
+                }
+              >
+                {role}
+              </button>
+              {dropdownOpen && (
+                <div className="absolute bg-white border mt-1 w-full shadow">
+                  {[
+                    "Editor",
+                    "Viewer",
+                    "Commenter",
+                  ].map((r) => (
+                    <div
+                      key={r}
+                      className="px-3 py-1 hover:bg-gray-100 cursor-pointer text-gray-900"
+                      onClick={() => {
+                        setRole(r);
+                        setDropdownOpen(false);
+                      }}
+                    >
+                      {r}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              className="bg-green-100 px-4 py-2 rounded hover:bg-green-200 text-gray-900"
+              onClick={() => setSidebarOpen(false)}
+            >
+              Done
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -9,9 +9,9 @@ export async function POST(request) {
         const parseIsVisitor = typeof isVisitor === "boolean" ? isVisitor : isVisitor === "true";
 
         if (parseIsVisitor) {
-            const response = NextResponse.json({
+            const response = NextResponse.json({}, { 
                 status: 200,
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json" }
             });
 
             // Clear cookies
@@ -30,18 +30,18 @@ export async function POST(request) {
         const user = await users.findOne({ email: email });
 
         if (!user) {
-            return NextResponse.json({ error: "User with this email does not exist" },{
-                status: 401,
-                headers: { "Content-Type": "application/json" },
-            });
+            return NextResponse.json(
+                { error: "User with this email does not exist" },
+                { status: 401, headers: { "Content-Type": "application/json" } }
+            );
         }
 
         const isPasswordValid = comparePassword(password, user.password);
         if (!isPasswordValid) {
-            return NextResponse.json({ error: "Password is invalid" },{
-                status: 401,
-                headers: { "Content-Type": "application/json" },
-            });
+            return NextResponse.json(
+                { error: "Password is invalid" },
+                { status: 401, headers: { "Content-Type": "application/json" } }
+            );
         }
 
         const payload = {
@@ -54,9 +54,9 @@ export async function POST(request) {
         const accessToken = generateToken(payload, true);
         const refreshToken = generateToken(payload, false);
 
-        const response = NextResponse.json({
+        const response = NextResponse.json({}, { 
             status: 200,
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json" }
         });
         response.headers.set(
             "Set-Cookie",
@@ -71,9 +71,10 @@ export async function POST(request) {
         return response;
 
     } catch (error) {
-        return NextResponse.json({ error: "Internal Server Error" },{
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-        });
+        console.error(error);  
+        return NextResponse.json(
+            { error: "Internal Server Error" },
+            { status: 500, headers: { "Content-Type": "application/json" } }
+        );
     }
 }

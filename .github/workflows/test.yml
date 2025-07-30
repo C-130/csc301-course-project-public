@@ -1,0 +1,61 @@
+name: Unit Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        node-version: [20.x]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        cache-dependency-path: hkfr/package-lock.json
+
+    - name: Install dependencies
+      working-directory: ./hkfr
+      run: npm ci
+
+    - name: Run linting
+      working-directory: ./hkfr
+      run: npm run lint
+
+    - name: Run unit tests
+      working-directory: ./hkfr
+      run: npm run test:run
+
+    - name: Run tests with coverage
+      working-directory: ./hkfr
+      run: npm run test:coverage
+
+    - name: Upload coverage reports to Codecov
+      uses: codecov/codecov-action@v4
+      with:
+        directory: ./hkfr/coverage
+        flags: unittests
+        name: codecov-umbrella
+        fail_ci_if_error: false
+        verbose: true
+
+    - name: Archive test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results-node-${{ matrix.node-version }}
+        path: |
+          hkfr/coverage/
+          hkfr/test-results.xml
+        retention-days: 30

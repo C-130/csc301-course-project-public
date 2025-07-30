@@ -1,5 +1,5 @@
 "use client";
-import { Button } from "./ui/button";
+import { Button } from "./ui/button.jsx";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
