@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import ExportPopup from '../ui/ExportPopup';
 import RoundTripDebugPanel from "./debug.js";
@@ -35,7 +35,7 @@ const activeStyleMap = {
   strikeThrough: "line-through",
 };
 
-export default function EditorPage() {
+function EditorPageContent() {
   const editorRef = useRef(null);
   const wrapperRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -975,5 +975,15 @@ else if (item.command === "formatBlock" && item.value === "blockquote") {
         </div>
       )}
     </div>
+  );
+}
+
+export default function EditorPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="text-lg text-gray-600">Loading editor...</div>
+    </div>}>
+      <EditorPageContent />
+    </Suspense>
   );
 }
