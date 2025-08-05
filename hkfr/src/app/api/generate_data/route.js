@@ -35,7 +35,7 @@ export async function POST(request) {
         // TODO: Prevent prompt injection and other forms of abuse, improve prompt
         const response = await openai.responses.create({
             model: 'gpt-4o',
-            instructions: 'You are an assistant helping to generate a financial report for a company. You will be provided with raw CSV data from a spreadsheet. Use this data to generate a section of a financial report. The report should be concise, informative, and suitable for a business audience.',
+            instructions: 'You are an assistant helping to generate a financial report for a company. You will be provided with raw CSV data from a spreadsheet. Use this data to generate a section of a financial report. The report should be concise, informative, and suitable for a business audience. Do not use emojis.',
             input: csvData
         });
 
