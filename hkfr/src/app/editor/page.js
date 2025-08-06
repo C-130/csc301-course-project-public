@@ -839,6 +839,30 @@ else if (item.command === "formatBlock" && item.value === "blockquote") {
                 maybeRecordHistory();
               };
               reader.readAsDataURL(f);
+            } else if (f?.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
+              const reader = new FileReader();
+              reader.onload = async () => {
+                const form = new FormData();
+                form.append("file", new Blob([reader.result], { type: f.type }), f.name);
+                try {
+                  const response = await fetch("/api/generate_data", {
+                    method: "POST",
+                    credentials: "include",
+                    body: form,
+                  });
+                  if (!response.ok) {
+                    const errorMsg = await response.json().then(body => body.error);
+                    alert(`Error uploading Excel file: ${errorMsg}`);
+                    return;
+                  }
+                  // just log to console for now
+                  const data = await response.json();
+                  console.log("Excel data:", data);
+                } catch (error) {
+                  console.error("Error uploading Excel file:", error);
+                  alert("Failed to upload Excel file. Please try again.");
+                }
+              };
             }
           }}
           className="editor-content bg-white rounded-lg shadow-xl p-8 w-[816px] h-[1056px] flex flex-col border border-gray-200 overflow-auto text-gray-900 text-base outline-none"
