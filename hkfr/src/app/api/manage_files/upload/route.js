@@ -39,7 +39,7 @@ export async function POST(request) {
             return NextResponse.json({ error: "Filename already exists" }, { status: 409 });
         }
         const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
-        const fileObjName = `${decoded.id}/${file.name}`
+        const fileObjName = `${decoded.id}/${usage}/${file.name}`
         const fileObj = bucket.file(fileObjName);
         const fileStream = Readable.from(file.stream());
         const gcsWriteStream = fileObj.createWriteStream({

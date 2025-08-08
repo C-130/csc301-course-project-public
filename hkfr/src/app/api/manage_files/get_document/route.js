@@ -32,7 +32,7 @@ export async function GET(request) {
             status: 200,
             headers: {
                 'Content-Type': mimeType,
-                'Cache-Control': "private",
+                'Cache-Control': "no-store",
             }
         });
     } catch (error) {

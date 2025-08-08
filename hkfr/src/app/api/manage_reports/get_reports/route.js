@@ -30,6 +30,7 @@ export async function GET(request) {
                 name: obj.name, 
                 permission: permission, 
                 createdAt: obj.createdAt,
+                updatedAt: obj.updatedAt,
             }
         });
         return NextResponse.json({ reports: result }, { status: 200 });

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import * as Y from "yjs";
 
 export default function BlankReportPopup({ reports, setRefreshReports }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -27,17 +28,29 @@ export default function BlankReportPopup({ reports, setRefreshReports }) {
 
     setIsLoading(true);
     try {
-      const res = await fetch("/api/manage_reports/create_report", {
+      const createReportResponse = await fetch("/api/manage_reports/create_report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), content: {type: 'doc', content: []} }),
+        body: JSON.stringify({ name: name.trim() }),
         credentials: "include",
       });
-
-      if (!res.ok) {
-        throw new Error("Server error");
+      if (!createReportResponse.ok) {
+        const errorMsg = await createReportResponse.json().then(body => body.error);
+        alert(errorMsg)
       }
-      const { id } = await res.json();
+      const id = await res.json().then(body => body._id);
+      const ydoc = new Y.Doc();
+      const emptyInitialContent = Y.encodeStateAsUpdate(ydoc);
+      const contentInitResponse = await fetch(`/api/manage_reports/save_report?id=${encodeURIComponent(id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: emptyInitialContent, 
+        credentials: "include",
+      });
+      if (!contentInitResponse.ok) {
+        const errorMsg = await contentInitResponse.json().then(body => body.error);
+        alert(errorMsg);
+      }
       setIsOpen(false);
       setRefreshReports(x => x + 1);
       router.push(`/collaborative_editor?id=${encodeURIComponent(id)}`);

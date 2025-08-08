@@ -1,7 +1,7 @@
 // This file is copied from https://github.com/yjs/y-websocket-server/blob/main/src/utils.js
 import * as Y from 'yjs'
-import * as syncProtocol from '@y/protocols/sync'
-import * as awarenessProtocol from '@y/protocols/awareness'
+import * as syncProtocol from 'y-protocols/sync'
+import * as awarenessProtocol from 'y-protocols/awareness'
 
 import * as encoding from 'lib0/encoding'
 import * as decoding from 'lib0/decoding'
@@ -9,7 +9,11 @@ import * as map from 'lib0/map'
 
 import * as eventloop from 'lib0/eventloop'
 
-import { callbackHandler, isCallbackSet } from './callback.js'
+import { callbackHandler, isCallbackSet } from "./callback.js"
+
+import { saveReportToBucket, saveAndVerifyReport, setInitialContent } from './report_utils.js'
+
+import { cmdSave, cmdSaveAndVerify } from './constants.js'
 
 const CALLBACK_DEBOUNCE_WAIT = parseInt(process.env.CALLBACK_DEBOUNCE_WAIT || '2000')
 const CALLBACK_DEBOUNCE_MAXWAIT = parseInt(process.env.CALLBACK_DEBOUNCE_MAXWAIT || '10000')
@@ -51,6 +55,17 @@ export const docs = new Map()
 const messageSync = 0
 const messageAwareness = 1
 // const messageAuth = 2
+const messageCmd = 100
+const messageResponse = 120
+const messageAlert = 150
+
+const sendMessage = (connection, messageType, content) => {
+  const msgEncoder = encoding.createEncoder()
+  encoding.writeVarUint(msgEncoder, messageType)
+  const msgPayload = JSON.stringify(content)
+  encoding.writeVarString(msgPayload)
+  connection.send(encoding.toUint8Array(msgEncoder))
+}
 
 /**
  * @param {Uint8Array} update
@@ -127,6 +142,8 @@ export class WSSharedDoc extends Y.Doc {
         debouncer(() => callbackHandler(/** @type {WSSharedDoc} */ (doc)))
       })
     }
+    this.existingState = null
+    this.version = 0
     this.whenInitialized = contentInitializor(this)
   }
 }
@@ -153,7 +170,7 @@ export const getYDoc = (docname, gc = true) => map.setIfUndefined(docs, docname,
  * @param {WSSharedDoc} doc
  * @param {Uint8Array} message
  */
-const messageListener = (conn, doc, message) => {
+const messageListener = async (conn, doc, message) => {
   try {
     const encoder = encoding.createEncoder()
     const decoder = decoding.createDecoder(message)
@@ -172,6 +189,55 @@ const messageListener = (conn, doc, message) => {
         break
       case messageAwareness: {
         awarenessProtocol.applyAwarenessUpdate(doc.awareness, decoding.readVarUint8Array(decoder), conn)
+        break
+      }
+      case messageCmd: {
+        const jsonString = decoding.readVarString(decoder)
+        const customMsg = JSON.parse(jsonString)
+        if (customMsg.cmd === cmdSave) {
+          if (!doc.existingState) {
+            sendMessage(conn, messageResponse, {cmd: cmdSave, successful: false, message: "Uninitialized."})
+            return
+          }
+          if (customMsg.version !== doc.version) {
+            sendMessage(conn, messageResponse, {cmd: cmdSave, successful: false, message: "Version mismatch between frontend and shared doc."})
+            return
+          }
+          const user = conn.user
+          const reportId = doc.name
+          const newState = Y.encodeStateVector(doc)
+          const update = Y.encodeStateAsUpdate(doc, doc.existingState)
+          const response = await saveReportToBucket(update, reportId, doc.version, user)
+          if (response.successful) {
+            doc.existingState = newState
+          }
+          sendMessage(conn, messageResponse, response)
+        }
+        if (customMsg.cmd === cmdSaveAndVerify) {
+          if (!doc.existingState) {
+            sendMessage(conn, messageResponse, {cmd: cmdSaveAndVerify, successful: false, message: "Uninitialized."})
+            return
+          }
+          if (customMsg.version !== doc.version) {
+            sendMessage(conn, messageResponse, {cmd: cmdSaveAndVerify, successful: false, message: "Version mismatch between frontend and shared doc."})
+            return
+          }
+          const user = conn.user
+          const reportId = doc.name
+          const newState = Y.encodeStateVector(doc)
+          const update = Y.encodeStateAsUpdate(doc)
+          const response = await saveAndVerifyReport(update, reportId, doc.version, user)
+          sendMessage(conn, messageResponse, response)
+          if (response.successful) {
+            doc.existingState = newState
+            const connArr = Array.from(doc.conns.keys())
+            for (const curConn of connArr) {
+              sendMessage(curConn, messageAlert, {message: "Connection will close to version change. Please refresh."})
+              closeConn(doc, curConn)
+            }
+            doc.destroy()
+          }
+        }
         break
       }
     }
@@ -229,10 +295,14 @@ const pingTimeout = 30000
  * @param {import('http').IncomingMessage} req
  * @param {any} opts
  */
-export const setupWSConnection = (conn, req, { docName = (req.url || '').slice(1).split('?')[0], gc = true } = {}) => {
+export const setupWSConnection = async (conn, req, { docName = (req.url || '').slice(1).split('?')[0], gc = true } = {}) => {
   conn.binaryType = 'arraybuffer'
   // get doc, initialize if it does not exist yet
+  setContentInitializor(async (ydoc) => {
+    await setInitialContent(ydoc, conn.user);
+  })
   const doc = getYDoc(docName, gc)
+  await doc.whenInitialized
   doc.conns.set(conn, new Set())
   // listen and reply to events
   conn.on('message', /** @param {ArrayBuffer} message */ message => messageListener(conn, doc, new Uint8Array(message)))

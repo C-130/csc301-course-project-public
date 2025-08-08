@@ -31,10 +31,10 @@ export async function GET(request) {
             return NextResponse.json({ error: "Permission denied or report doesn't exist." }, {status: 404});
         }
         return NextResponse.json({
-            name: report.name, 
+            name: report.name,
+            version: report.version, 
             isOwner: decoded.email === report.ownerEmail,
-            canEdit: report.editorEmails.includes(decoded.email),
-            content: report.content,
+            canEdit: report.editorEmails.includes(decoded.email) || decoded.email === report.ownerEmail,
         }, {status: 200 });
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error." }, { status: 500 });

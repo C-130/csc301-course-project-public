@@ -3,22 +3,32 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Collaboration from '@tiptap/extension-collaboration';
 import TextAlign from '@tiptap/extension-text-align';
-import Table from '@tiptap/extension-table';
-import TableRow from '@tiptap/extension-table-row';
-import TableCell from '@tiptap/extension-table-cell';
-import TableHeader from '@tiptap/extension-table-header';
+import { TableKit } from '@tiptap/extension-table';
 import ImageResize from 'tiptap-extension-resize-image';
 import Underline from '@tiptap/extension-underline';
 import { Link as TipTapLink } from "@tiptap/extension-link";
 import * as Y from 'yjs';
+import * as encoding from 'lib0/encoding';
+import * as decoding from 'lib0/decoding';
 import { WebsocketProvider } from 'y-websocket';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import ExportPopup from '../ui/ExportPopup';
 import CollaboratorPopup from '../ui/CollaboratorPopup';
+import { cmdSave, cmdSaveAndVerify } from '@/websocket_server/constants';
 
 export default function CollaborativeEditor(){
+    const messageCmd = 100;
+    const messageResponse = 120;
+    const messageAlert = 150;
+    const sendMessage = (connection, messageType, content) => {
+        const msgEncoder = encoding.createEncoder();
+        encoding.writeVarUint(msgEncoder, messageType);
+        const msgPayload = JSON.stringify(content)
+        encoding.writeVarString(msgEncoder, msgPayload);
+        connection.send(encoding.toUint8Array(msgEncoder));
+    }
     const toolbarIcons = [
         { icon: "editor_undo.svg", command: "undo" },
         { icon: "editor_redo.svg", command: "redo" },
@@ -33,19 +43,14 @@ export default function CollaborativeEditor(){
         { icon: "editor_import_image.svg", command: "importImage" },
         { icon: "editor_revision_history.svg", command: null }, // Not implemented
         { icon: "editor_sharing.svg", command: "collaborator" },
-        { icon: "editor_settings.svg", command: null }, // Not implemented
+        { icon: "editor_settings.svg", command: "showSidebar" },
     ];
-
-    const activeStyleMap = {
-        bold: "font-bold",
-        italic: "italic",
-        underline: "underline",
-        strikeThrough: "line-through",
-    };
 
     const ydocRef = useRef();
     const providerRef = useRef();
-    const [initialContent, setInitialContent] = useState(null);
+    const existingStateRef = useRef();
+    const existingUpdatesRef = useRef();
+    const [version, setVersion] = useState(-1);
     const [canEdit, setCanEdit] = useState(false);
     const [isReportOwner, setIsReportOwner] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -65,48 +70,70 @@ export default function CollaborativeEditor(){
     const searchParams = useSearchParams();
     const docId = searchParams.get("id");
 
+    const messageListener = (event) => {
+        const data = event.data;
+        const msg = new Uint8Array(data);
+        const msgDecoder = decoding.createDecoder(msg);
+        const messageType = decoding.readVarUint(msgDecoder);
+        switch (messageType) {
+            case messageResponse: {
+                const jsonString = decoding.readVarString(msgDecoder);
+                const responseContent = JSON.parse(jsonString);
+                if (!responseContent.successful) {
+                    alert(responseContent.message);
+                }
+                if (responseContent.cmd === cmdSave || responseContent.cmd === cmdSaveAndVerify) {
+                    setIsSaving(false);
+                }
+                break;
+            }
+            case messageAlert: {
+                const jsonString = decoding.readVarString(msgDecoder);
+                const alertContent = JSON.parse(jsonString);
+                alert(alertContent.message);
+                break;
+            }
+        }
+    }
+
     if (!ydocRef.current) {
         ydocRef.current = new Y.Doc();
     }
 
     useEffect(() => {
-        if (!canEdit || providerRef.current) {
-            return;
-        }
-        const provider = new WebsocketProvider(process.env.WEBSOCKET_URL, docId, ydocRef.current);
-        providerRef.current = provider;
+        const provider = new WebsocketProvider(process.env.NEXT_PUBLIC_WS_URL, docId, ydocRef.current);
         provider.on('status', ({ status }) => {
             if (status === 'disconnected') {
                 setError('Access Denied.');
             }
         });
+        provider.ws.addEventListener("message", messageListener);
+        providerRef.current = provider;
         return () => {
             provider.destroy();
         }
-    }, [canEdit]);
+    }, []);
 
     useEffect(() => {
         async function fetchReportInfo() {
-            setLoading(true);
             try {
                 const response = await fetch(`/api/manage_reports/get_report_info?id=${encodeURIComponent(docId)}`, {
                     credentials: "include",
                 });
                 if (!response.ok) {
-                    throw new Error(`Error getting content. Status: ${response.status}`);
+                    setError(`Error getting report. Status: ${response.status}`);
                 }
                 const reportInfo = await response.json();
                 setCanEdit(reportInfo.canEdit);
-                setInitialContent(reportInfo.content);
                 setReportName(reportInfo.name);
                 setIsReportOwner(reportInfo.isOwner);
+                setVersion(reportInfo.version);
             } catch (err) {
                 setError(err.message);
-            } finally {
-                setLoading(false);
             }
         }
         fetchReportInfo();
+        setLoading(false);
     }, []);
 
     const editor = useEditor({
@@ -117,19 +144,16 @@ export default function CollaborativeEditor(){
             TextAlign.configure({
                 types: ['heading', 'paragraph'],
             }),
-            Table,
-            TableCell,
-            TableRow,
-            TableHeader,
+            TableKit,
             TipTapLink.configure({
                 openOnClick: false,
             }),
             Collaboration.configure({ document: ydocRef.current }),
         ],
-        content: initialContent,
+        immediatelyRender: false,
         onUpdate: () => {
             setHasUnsavedChanges(true);
-        }
+        },
     });
 
     useEffect(() => {
@@ -181,37 +205,25 @@ export default function CollaborativeEditor(){
         fileInput.click();
     };
 
-    const saveChanges = async () => {
-        setIsSaving(true);
-        try {
-            const contentJSON = editor.getJSON();
-            const payload = {id: docId, content: contentJSON};
-            const response = await fetch("/api/manage_reports/save_report", {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                credentials: "include",
-                body: JSON.stringify(payload),
-            });
-            if (!response.ok) {
-                const errorMsg = await response.json().then(body => body.error);
-                setError(errorMsg);
-                return;
-            }
-            setHasUnsavedChanges(false);
-        } catch (error) {
-            setError(error.message);
-        } finally {
-            setIsSaving(false);
+    const saveChanges = () => {
+        if (editor) {
+            setIsSaving(true);
+            sendMessage(providerRef.ws, messageCmd, { cmd: cmdSave, version: version });
         }
     };
 
+    const saveAndVerify = () => {
+        if (editor) {
+            setIsSaving(true);
+            sendMessage(providerRef.ws, messageCmd, { cmd: cmdSaveAndVerify, version: version });
+        }
+    }
+
     useEffect(() => {
-        if (!hasUnsavedChanges) return;
+        if (!hasUnsavedChanges || !canEdit) return;
         const autoSaveTimer = setTimeout(() => {
             saveChanges();
-        }, 3000); // Auto-save after 3 seconds of inactivity
+        }, 30000); // Auto-save after 30 seconds of inactivity
         return () => clearTimeout(autoSaveTimer);
     }, [hasUnsavedChanges]);
 
@@ -246,34 +258,49 @@ export default function CollaborativeEditor(){
     }
 
     const execCmd = async (cmd) => {
-        if (canEdit) {
+        if (editor && canEdit) {
             switch (cmd) {
                 case "undo":
                     editor.chain().focus().undo().run();
+                    break;
                 case "redo":
                     editor.chain().focus().redo().run();
+                    break;
                 case "bold":
                     editor.chain().focus().toggleBold().run();
+                    break;
                 case "italic":
                     editor.chain().focus().toggleItalic().run();
+                    break;
                 case "strikeThrough":
                     editor.chain().focus().toggleStrike().run();
+                    break;
                 case "blockquote":
                     editor.chain().focus().toggleBlockquote().run();
+                    break;
                 case "insertUnorderedList":
                     editor.chain().focus().toggleBulletList().run();
+                    break;
                 case "insertOrderedList":
                     editor.chain().focus().toggleOrderedList().run();
+                    break;
                 case "underline":
                     editor.chain().focus().toggleUnderline().run();
+                    break;
                 case "createLink":
                     setShowLinkPopup(true);
+                    break;
                 case "importImage":
                     await handleUploadImage();
+                    break;
                 case "collaborator":
                     if (isReportOwner) {
                         setCollaboratorPopupOpen(true);
                     }
+                    break;
+                case "showsSidebar":
+                    setSidebarOpen(true);
+                    break;
             }
         }
     };
@@ -329,29 +356,37 @@ export default function CollaborativeEditor(){
                     </>
                     )}
                 </button>
+                {isReportOwner && (
+                        <button
+                        className={`flex items-center gap-2 font-semibold px-5 py-2 rounded-lg shadow ${
+                        isSaving 
+                            ? 'bg-gray-100 text-gray-600' 
+                            : 'bg-blue-100 hover:bg-blue-200 text-blue-800'
+                        }`}
+                        onClick={saveAndVerify}
+                        disabled={isSaving}
+                        style={{ fontSize: '18px' }}
+                    >
+                        {isSaving ? (
+                        <>
+                            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600"></div>
+                            Saving and Verifying...
+                        </>
+                        ) : (
+                        <>
+                            <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            <polyline points="17,21 17,13 7,13 7,21" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            <polyline points="7,3 7,8 15,8" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                            Save and Verify Report
+                        </>
+                        )}
+                    </button>
+                )}
             </div>
             {/* Export Popup Overlay */}
             <ExportPopup open={exportPopupOpen} onClose={() => setExportPopupOpen(false)} />
-                <div className="flex gap-4 mb-8 border-b pb-4 w-full max-w-3xl justify-center">
-                    {toolbarIcons.map((item) => (
-                        <button
-                            key={item.icon}
-                            type="button"
-                            onClick={() => execCmd(item.command)}
-                            className={`p-1 rounded hover:bg-gray-100 transition ${
-                            activeStyleMap[item.command] && activeFormats[item.command] ? "bg-gray-200" : ""
-                            }`}
-                            tabIndex={-1}
-                        >
-                            <Image
-                            src={`/${item.icon}`}
-                            alt={item.icon.replace("editor_", "").replace(".svg", "")}
-                            width={28}
-                            height={28}
-                            />
-                        </button>
-                    ))}
-                </div>
             {/* Popup for adding link */}
             {showLinkPopup && (
                 <div className='fixed inset-0 flex items-center justify-center z-[9999] bg-black/30'>
@@ -389,6 +424,25 @@ export default function CollaborativeEditor(){
             )}
             {/* Invite Collaborator Popup */}
             <CollaboratorPopup isOpen={collaboratorPopupOpen} onClose={() => setCollaboratorPopupOpen(false)} docId={docId} setRefreshCollaborators={setRefreshCollaborators}/>
+            {/* Toolbar */}
+            <div className="flex gap-4 mb-8 border-b pb-4 w-full max-w-3xl justify-center">
+                {toolbarIcons.map((item) => (
+                    <button
+                        key={item.icon}
+                        type="button"
+                        onClick={() => execCmd(item.command)}
+                        className={'p-1 rounded hover:bg-gray-100 transition'}
+                        tabIndex={-1}
+                    >
+                        <Image
+                        src={`/${item.icon}`}
+                        alt={item.icon.replace("editor_", "").replace(".svg", "")}
+                        width={28}
+                        height={28}
+                        />
+                    </button>
+                ))}
+            </div>
             {/* Editor Content */}
             <div className='flex justify-center w-full'>
                 <div className='bg-white rounded-lg shadow-xl p-8 w-[816px] h-[1056px] flex flex-col border border-gray-200'>

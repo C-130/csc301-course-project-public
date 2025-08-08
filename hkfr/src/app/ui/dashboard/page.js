@@ -137,11 +137,11 @@ export default function DashboardPage() {
                 <li key={report.id}>
                   <div className="flex justify-between items-center p-4 bg-white round-lg shadow-sm">
                     <div>
-                      <Link href={`/collaborative_editor?filename=${encodeURIComponent(report.id)}`}>
+                      <Link href={`/collaborative_editor?id=${encodeURIComponent(report.id)}`}>
                         <h3 className="text-lg font-medium text-gray-800 hover:text-blue-600 transition-colors">{report.name}</h3>
                       </Link>
                       <p className="text-sm text-gray-500">Your permission: {report.permission}</p>
-                      <p className="text-sm text-gray-500">Created on {(new Date(report.createdAt)).toLocaleDateString()}</p>
+                      <p className="text-sm text-gray-500">Created on {(new Date(report.createdAt)).toLocaleDateString()}. Last edited on {(new Date(report.updatedAt)).toLocaleDateString()}</p>
                     </div>
                     <div>
                       <button 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
 
@@ -16,16 +17,23 @@ export async function POST(request) {
             return NextResponse.json({ error: "Access Denied" }, { status: 403 });
         }
         const body = await request.json();
+        const reportName = body.name;
+        const reportId = new ObjectId();
+        const creationDate = new Date();
         const reports = database.collection("reports");
         const newReport = await reports.insertOne({
-            name: body.name,
-            createdAt: new Date(),
+            _id: reportId,
+            name: reportName,
+            version: 0,
+            createdAt: creationDate,
+            updatedAt: creationDate,
             ownerEmail: decoded.email, 
             editorEmails: [],
             viewerEmails: [],
-            content: body.content
+            contentPath: `${decoded.id}/report/${reportId}`,
+            diffPaths: []
         });
-        return NextResponse.json({id: newReport._id}, {status: 201});
+        return NextResponse.json({ newReport }, {status: 201});
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error." }, {status: 500});
     }

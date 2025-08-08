@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/utils/auth";
 import { database } from "@/utils/db";
+import { storage } from "@/utils/gcs";
 import { ObjectId } from "mongodb";
 
 export async function DELETE(reqest) {
@@ -23,6 +24,9 @@ export async function DELETE(reqest) {
         if (!toDelete) {
             return NextResponse.json({ error: "No report under your ownership matches your delete request." }, { status: 404 });
         }
+        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+        const [snapshotsToDelete] = await bucket.getFiles({prefix: toDelete.contentPath});
+        await Promise.all(snapshotsToDelete.map(snapshot => snapshot.delete()));
         return NextResponse.json({ name: toDelete.name }, { status: 200 });
     } catch (error) {
         return NextResponse.json( { error: "Internal Server Error" }, { status: 500 });
