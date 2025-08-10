@@ -9,11 +9,15 @@ import * as map from 'lib0/map'
 
 import * as eventloop from 'lib0/eventloop'
 
+import { ObjectId } from 'mongodb'
+
 import { callbackHandler, isCallbackSet } from "./callback.js"
 
 import { saveReportToBucket, saveAndVerifyReport, setInitialContent } from './report_utils.js'
 
-import { cmdSave, cmdSaveAndVerify } from './constants.js'
+import { database } from './db.js'
+
+import { cmdRemoveCollaborator, cmdSave, cmdSaveAndVerify } from './constants.js'
 
 const CALLBACK_DEBOUNCE_WAIT = parseInt(process.env.CALLBACK_DEBOUNCE_WAIT || '2000')
 const CALLBACK_DEBOUNCE_MAXWAIT = parseInt(process.env.CALLBACK_DEBOUNCE_MAXWAIT || '10000')
@@ -63,7 +67,7 @@ const sendMessage = (connection, messageType, content) => {
   const msgEncoder = encoding.createEncoder()
   encoding.writeVarUint(msgEncoder, messageType)
   const msgPayload = JSON.stringify(content)
-  encoding.writeVarString(msgPayload)
+  encoding.writeVarString(msgEncoder, msgPayload)
   connection.send(encoding.toUint8Array(msgEncoder))
 }
 
@@ -74,10 +78,15 @@ const sendMessage = (connection, messageType, content) => {
  * @param {any} _tr
  */
 const updateHandler = (update, _origin, doc, _tr) => {
+  // console.log("Update.")
   const encoder = encoding.createEncoder()
   encoding.writeVarUint(encoder, messageSync)
   syncProtocol.writeUpdate(encoder, update)
   const message = encoding.toUint8Array(encoder)
+  // console.log(`update: ${update && update.constructor ? update.constructor.name : typeof update}`)
+  // console.log(`_origin: ${_origin && _origin.constructor ? _origin.constructor.name : typeof _origin}`)
+  // console.log(`doc: ${doc && doc.constructor ? doc.constructor.name : typeof doc}`)
+  // console.log(`_tr: ${_tr && _tr.constructor ? _tr.constructor.name : typeof _tr}`)
   doc.conns.forEach((_, conn) => send(doc, conn, message))
 }
 
@@ -212,8 +221,7 @@ const messageListener = async (conn, doc, message) => {
             doc.existingState = newState
           }
           sendMessage(conn, messageResponse, response)
-        }
-        if (customMsg.cmd === cmdSaveAndVerify) {
+        } else if (customMsg.cmd === cmdSaveAndVerify) {
           if (!doc.existingState) {
             sendMessage(conn, messageResponse, {cmd: cmdSaveAndVerify, successful: false, message: "Uninitialized."})
             return
@@ -236,6 +244,27 @@ const messageListener = async (conn, doc, message) => {
               closeConn(doc, curConn)
             }
             doc.destroy()
+          }
+        } else if (customMsg.cmd === cmdRemoveCollaborator) {
+          try {
+            const reports = database.collection("reports")
+            const report = await reports.findOne({
+              _id: new ObjectId(doc.name),
+              ownerEmail: conn.user.email
+            })
+            if (!report) {
+              sendMessage(conn, messageResponse, {cmd: cmdRemoveCollaborator, successful: false, message: "No report under your ownership matches your request."})
+              return
+            }
+            doc.conns.forEach((_, c) => {
+              if (c.user.email === customMsg.email) {
+                sendMessage(c, messageAlert, { message: "Your permission as a collaborator has been revoked by the owner. Connection will be closed." })
+                closeConn(doc, c)
+              }
+            })
+            sendMessage(conn, messageResponse, {cmd: cmdRemoveCollaborator, successful: true, message: `Connections of ${customMsg.email} were closed.`})
+          } catch (err) {
+            sendMessage(conn, messageResponse, {cmd: cmdRemoveCollaborator, successful: false, message: err.message})
           }
         }
         break

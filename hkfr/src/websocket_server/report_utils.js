@@ -1,8 +1,8 @@
-import { database } from "./db";
-import { storage } from "./gcs";
+import { database } from "./db.js";
+import { storage } from "./gcs.js";
 import { ObjectId } from "mongodb";
 import { Readable } from "stream";
-import { cmdSave, cmdSaveAndVerify } from "./constants";
+import { cmdSave, cmdSaveAndVerify } from "./constants.js";
 import * as Y from "yjs";
 
 export async function saveReportToBucket(update, reportId, version, user) {
@@ -28,7 +28,7 @@ export async function saveReportToBucket(update, reportId, version, user) {
             resumable: true, 
             contentType: "application/octet-stream",
         });
-        const contentStream = Readable.from(update);
+        const contentStream = Readable.from([Buffer.from(update)]);
         await new Promise((resolve, reject) => {
             contentStream
             .pipe(gcsWriteStream)
@@ -44,8 +44,8 @@ export async function saveReportToBucket(update, reportId, version, user) {
         await reports.updateOne({
             _id: new ObjectId(reportId),
             $or: [
-                {ownerEmail: decoded.email},
-                {editorEmails: decoded.email}
+                {ownerEmail: user.email},
+                {editorEmails: user.email}
             ]
         }, {
             $set: {updatedAt: new Date()},
@@ -77,7 +77,7 @@ export async function saveAndVerifyReport(update, reportId, version, user) {
             resumable: true, 
             contentType: "application/octet-stream",
         });
-        const contentStream = Readable.from(update);
+        const contentStream = Readable.from([Buffer.from(update)]);
         await new Promise((resolve, reject) => {
             contentStream
             .pipe(gcsWriteStream)
@@ -106,20 +106,25 @@ export async function saveAndVerifyReport(update, reportId, version, user) {
     }
 }
 
+// function sleep(ms) {
+//   return new Promise(resolve => setTimeout(resolve, ms));
+// }
+
 export async function setInitialContent(doc, user) {
     const reports = database.collection("reports");
-    const report = reports.findOne({
-        _id: doc.name,
+    const report = await reports.findOne({
+        _id: new ObjectId(doc.name),
         $or: [
             {ownerEmail: user.email},
-            {editorEmails: user.email}
+            {editorEmails: user.email},
+            {viewerEmails: user.email},
         ]
     });
     if (!report) {
         throw Error("No report you can edit matches this request.");
     }
     const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
-    const diffFiles = report.diffPaths.map(diffPath => bucket.file(`${report.contentPath}/${diffPath}`));
+    const diffFiles = report.diffPaths.map(diffPath => bucket.file(diffPath));
     for (const diffFile of diffFiles) {
         const stream = diffFile.createReadStream();
         const chunks = [];
@@ -128,6 +133,9 @@ export async function setInitialContent(doc, user) {
         }
         const update = Buffer.concat(chunks);
         Y.applyUpdate(doc, update);
+        // console.log(`update: ${update instanceof Uint8Array}`);
+        // sleep(500);
+        // doc.emit('update', [update, null, doc, null]);
     }
     doc.version = report.version;
     doc.existingState = Y.encodeStateVector(doc);

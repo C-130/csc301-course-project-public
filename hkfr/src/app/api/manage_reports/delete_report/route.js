@@ -4,7 +4,7 @@ import { database } from "@/utils/db";
 import { storage } from "@/utils/gcs";
 import { ObjectId } from "mongodb";
 
-export async function DELETE(reqest) {
+export async function DELETE(request) {
     const token = request.cookies.get('token')?.value;
     if (!token) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -18,7 +18,7 @@ export async function DELETE(reqest) {
     }
     try {
         const reports = database.collection("reports");
-        const { searchParams } = new URL(reqest.url);
+        const { searchParams } = new URL(request.url);
         const reportId = searchParams.get("id");
         const toDelete = await reports.findOneAndDelete({_id: new ObjectId(reportId), ownerEmail: decoded.email});
         if (!toDelete) {

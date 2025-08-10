@@ -38,25 +38,30 @@ export default function BlankReportPopup({ reports, setRefreshReports }) {
         const errorMsg = await createReportResponse.json().then(body => body.error);
         alert(errorMsg)
       }
-      const id = await res.json().then(body => body._id);
-      const ydoc = new Y.Doc();
-      const emptyInitialContent = Y.encodeStateAsUpdate(ydoc);
-      const contentInitResponse = await fetch(`/api/manage_reports/save_report?id=${encodeURIComponent(id)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/octet-stream" },
-        body: emptyInitialContent, 
-        credentials: "include",
-      });
-      if (!contentInitResponse.ok) {
-        const errorMsg = await contentInitResponse.json().then(body => body.error);
-        alert(errorMsg);
+      else {
+        const id = await createReportResponse.json().then(body => body.id);
+        const version = 0;
+        const ydoc = new Y.Doc();
+        const emptyInitialContent = Y.encodeStateAsUpdate(ydoc);
+        const contentInitResponse = await fetch(`/api/manage_reports/save_report?id=${encodeURIComponent(id)}&version=${encodeURIComponent(version)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/octet-stream" },
+          body: emptyInitialContent, 
+          credentials: "include",
+        });
+        if (!contentInitResponse.ok) {
+          const errorMsg = await contentInitResponse.json().then(body => body.error);
+          alert(errorMsg);
+        }
+        else {
+          router.push(`/collaborative_editor?id=${encodeURIComponent(id)}`);
+        }
       }
-      setIsOpen(false);
-      setRefreshReports(x => x + 1);
-      router.push(`/collaborative_editor?id=${encodeURIComponent(id)}`);
     } catch (err) {
       setError("Failed to create report.");
     } finally {
+      setIsOpen(false);
+      setRefreshReports(x => x + 1);
       setIsLoading(false);
     }
   };

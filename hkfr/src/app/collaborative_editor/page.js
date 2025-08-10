@@ -10,13 +10,13 @@ import { Link as TipTapLink } from "@tiptap/extension-link";
 import * as Y from 'yjs';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
-import { WebsocketProvider } from 'y-websocket';
+import { WebsocketProvider } from '@/utils/y-websocket';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import ExportPopup from '../ui/ExportPopup';
 import CollaboratorPopup from '../ui/CollaboratorPopup';
-import { cmdSave, cmdSaveAndVerify } from '@/websocket_server/constants';
+import { cmdSave, cmdSaveAndVerify, cmdRemoveCollaborator } from '@/websocket_server/constants';
 
 export default function CollaborativeEditor(){
     const messageCmd = 100;
@@ -25,7 +25,7 @@ export default function CollaborativeEditor(){
     const sendMessage = (connection, messageType, content) => {
         const msgEncoder = encoding.createEncoder();
         encoding.writeVarUint(msgEncoder, messageType);
-        const msgPayload = JSON.stringify(content)
+        const msgPayload = JSON.stringify(content);
         encoding.writeVarString(msgEncoder, msgPayload);
         connection.send(encoding.toUint8Array(msgEncoder));
     }
@@ -48,8 +48,6 @@ export default function CollaborativeEditor(){
 
     const ydocRef = useRef();
     const providerRef = useRef();
-    const existingStateRef = useRef();
-    const existingUpdatesRef = useRef();
     const [version, setVersion] = useState(-1);
     const [canEdit, setCanEdit] = useState(false);
     const [isReportOwner, setIsReportOwner] = useState(false);
@@ -67,6 +65,7 @@ export default function CollaborativeEditor(){
     const [viewers, setViewers] = useState([]);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [refreshCollaborators, setRefreshCollaborators] = useState(0);
+    const [savingAndVerifying, setSavingAndVerifying] = useState(false);
     const searchParams = useSearchParams();
     const docId = searchParams.get("id");
 
@@ -82,8 +81,11 @@ export default function CollaborativeEditor(){
                 if (!responseContent.successful) {
                     alert(responseContent.message);
                 }
-                if (responseContent.cmd === cmdSave || responseContent.cmd === cmdSaveAndVerify) {
+                if (responseContent.cmd === cmdSave) {
                     setIsSaving(false);
+                }
+                else if (responseContent.cmd == cmdSaveAndVerify) {
+                    setSavingAndVerifying(false);
                 }
                 break;
             }
@@ -110,7 +112,7 @@ export default function CollaborativeEditor(){
         provider.ws.addEventListener("message", messageListener);
         providerRef.current = provider;
         return () => {
-            provider.destroy();
+            providerRef.current.destroy();
         }
     }, []);
 
@@ -208,14 +210,14 @@ export default function CollaborativeEditor(){
     const saveChanges = () => {
         if (editor) {
             setIsSaving(true);
-            sendMessage(providerRef.ws, messageCmd, { cmd: cmdSave, version: version });
+            sendMessage(providerRef.current.ws, messageCmd, { cmd: cmdSave, version: version });
         }
     };
 
     const saveAndVerify = () => {
         if (editor) {
-            setIsSaving(true);
-            sendMessage(providerRef.ws, messageCmd, { cmd: cmdSaveAndVerify, version: version });
+            setSavingAndVerifying(true);
+            sendMessage(providerRef.current.ws, messageCmd, { cmd: cmdSaveAndVerify, version: version });
         }
     }
 
@@ -225,7 +227,7 @@ export default function CollaborativeEditor(){
             saveChanges();
         }, 30000); // Auto-save after 30 seconds of inactivity
         return () => clearTimeout(autoSaveTimer);
-    }, [hasUnsavedChanges]);
+    }, [hasUnsavedChanges, canEdit]);
 
     useEffect(() => {
         if (sidebarOpen) {
@@ -234,7 +236,7 @@ export default function CollaborativeEditor(){
             })
             .then(res => res.json())
             .then(data => {
-                setOwner(data.ownerEmails);
+                setOwner(data.ownerEmail);
                 setEditors(data.editorEmails);
                 setViewers(data.viewerEmails);
             });
@@ -245,7 +247,7 @@ export default function CollaborativeEditor(){
         const response = await fetch('/api/manage_reports/delete_collaborator', {
             method: "PATCH", 
             headers: {"Content-Type": "application/json"},
-            body: {id: reportId, email: email},
+            body: JSON.stringify({id: reportId, email: email}),
             credentials: "include",
         });
         if (!response.ok) {
@@ -255,6 +257,7 @@ export default function CollaborativeEditor(){
         else {
             setRefreshCollaborators(x => x + 1);
         }
+        sendMessage(providerRef.current.ws, messageCmd, {cmd: cmdRemoveCollaborator, email: email})
     }
 
     const execCmd = async (cmd) => {
@@ -298,7 +301,7 @@ export default function CollaborativeEditor(){
                         setCollaboratorPopupOpen(true);
                     }
                     break;
-                case "showsSidebar":
+                case "showSidebar":
                     setSidebarOpen(true);
                     break;
             }
@@ -359,7 +362,7 @@ export default function CollaborativeEditor(){
                 {isReportOwner && (
                         <button
                         className={`flex items-center gap-2 font-semibold px-5 py-2 rounded-lg shadow ${
-                        isSaving 
+                        savingAndVerifying 
                             ? 'bg-gray-100 text-gray-600' 
                             : 'bg-blue-100 hover:bg-blue-200 text-blue-800'
                         }`}
@@ -367,7 +370,7 @@ export default function CollaborativeEditor(){
                         disabled={isSaving}
                         style={{ fontSize: '18px' }}
                     >
-                        {isSaving ? (
+                        {savingAndVerifying ? (
                         <>
                             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600"></div>
                             Saving and Verifying...
@@ -463,6 +466,7 @@ export default function CollaborativeEditor(){
                     )}
                 </div>
             </div>
+            {/* Sidebar */}
             <div className="fixed inset-0 pointer-events-none flex justify-end z-50">
                 <div 
                     className={`w-[500px] h-full bg-[#f6f6fa] shadow-lg p-8 flex flex-col relative pointer-events-auto transform transition-transform duration-300 ease-in-out ${
@@ -496,13 +500,15 @@ export default function CollaborativeEditor(){
                             {editors.map(email => (
                                 <li key={email} className='flex items-center justify-between pr-2'>
                                     <span>{email}</span>
-                                    <button 
-                                      onClick={() => handleDeleteCollaborator(docId, email)}
-                                      className='ml-2 p-1 hover:bg-gray-200 rounded-full'
-                                      title='Remove editor'
-                                    >
-                                        <Image src="/editor_delete_collaborator.svg" alt="Delete Editor" width={16} height={16}/>
-                                    </button>
+                                    {isReportOwner && (
+                                        <button 
+                                          onClick={() => handleDeleteCollaborator(docId, email)}
+                                          className='ml-2 p-1 hover:bg-gray-200 rounded-full'
+                                          title='Remove editor'
+                                        >
+                                            <Image src="/editor_delete_collaborator.svg" alt="Delete Editor" width={16} height={16}/>
+                                        </button>
+                                    )}
                                 </li>
                             ))}
                             </ul>
@@ -515,16 +521,18 @@ export default function CollaborativeEditor(){
                         <h3 className="font-semibold text-gray-700 mb-1">Viewers</h3>
                         {viewers.length > 0 ? (
                             <ul className="list-disc pl-6 text-gray-800">
-                            {editors.map(email => (
+                            {viewers.map(email => (
                                 <li key={email} className='flex items-center justify-between pr-2'>
                                     <span>{email}</span>
-                                    <button 
-                                      onClick={() => handleDeleteCollaborator(docId, email)}
-                                      className='ml-2 p-1 hover:bg-gray-200 rounded-full'
-                                      title='Remove viewer'
-                                    >
-                                        <Image src="/editor_delete_collaborator.svg" alt="Delete Viewer" width={16} height={16}/>
-                                    </button>
+                                    {isReportOwner && (
+                                        <button 
+                                        onClick={() => handleDeleteCollaborator(docId, email)}
+                                        className='ml-2 p-1 hover:bg-gray-200 rounded-full'
+                                        title='Remove viewer'
+                                        >
+                                            <Image src="/editor_delete_collaborator.svg" alt="Delete Viewer" width={16} height={16}/>
+                                        </button>
+                                    )}
                                 </li>
                             ))}
                             </ul>

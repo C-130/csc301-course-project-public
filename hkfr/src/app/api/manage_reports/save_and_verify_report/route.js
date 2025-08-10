@@ -22,7 +22,7 @@ export async function POST(request) {
         const reportId = searchParams.get("id");
         const version = searchParams.get("version");
         const reports = database.collection("reports");
-        const report = reports.findOne({
+        const report = await reports.findOne({
             _id: new ObjectId(reportId),
             ownerEmail: decoded.email
         });
@@ -33,7 +33,7 @@ export async function POST(request) {
             return NextResponse.json({ error: "Outdated version. Please refresh." }, { status: 409 });
         }
         const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
-        const diffPath = `${report.contentPath}/version_${report.version + 1}_snapshot_1.bin`;
+        const diffPath = `${report.contentPath}/version_${report.version + 1}_diff_1.bin`;
         const contentFile = bucket.file(diffPath);
         const gcsWriteStream = contentFile.createWriteStream({
             resumable: true, 

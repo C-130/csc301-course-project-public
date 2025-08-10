@@ -33,7 +33,7 @@ export async function POST(request) {
             contentPath: `${decoded.id}/report/${reportId}`,
             diffPaths: []
         });
-        return NextResponse.json({ newReport }, {status: 201});
+        return NextResponse.json({ id: reportId }, {status: 201});
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error." }, {status: 500});
     }

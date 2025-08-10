@@ -6,6 +6,7 @@ import * as number from 'lib0/number'
 import { setupWSConnection } from './utils.js'
 import { verifyToken } from './auth.js'
 import { database } from './db.js'
+import { ObjectId } from "mongodb"
 
 const wss = new WebSocketServer({ noServer: true })
 const host = process.env.HOST || 'localhost'
@@ -39,7 +40,7 @@ async function authenticate(request){
   }
   const userEmail = decoded.email
   const reports = database.collection('reports')
-  const report = await reports.findOne({ _id: docId })
+  const report = await reports.findOne({ _id: new ObjectId(docId) })
   if (!report) {
     return [false, null]
   }

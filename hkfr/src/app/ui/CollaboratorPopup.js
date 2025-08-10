@@ -14,7 +14,7 @@ export default function CollaboratorPopup({ docId, isOpen, onClose, setRefreshCo
     setIsSubmitting(true);
 
     try {
-      const res = await fetch('/api/manage_report/add_collaborator', {
+      const res = await fetch('/api/manage_reports/add_collaborator', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

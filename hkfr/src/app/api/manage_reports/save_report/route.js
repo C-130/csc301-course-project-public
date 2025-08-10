@@ -22,7 +22,7 @@ export async function POST(request) {
         const reportId = searchParams.get("id");
         const version = searchParams.get("version");
         const reports = database.collection("reports");
-        const report = reports.findOne({
+        const report = await reports.findOne({
             _id: new ObjectId(reportId),
             $or: [
                 {ownerEmail: decoded.email},
