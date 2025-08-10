@@ -1,7 +1,13 @@
-"use client";
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
+import Underline from "@tiptap/extension-underline";
+import ImageResize from "tiptap-extension-resize-image";
+import TextAlign from "@tiptap/extension-text-align";
+import { TableKit } from "@tiptap/extension-table";
+import { Link as TipTapLink } from "@tiptap/extension-link";
+import Collaboration from "@tiptap/extension-collaboration";
 import * as Y from "yjs";
 
 export default function BlankReportPopup({ reports, setRefreshReports }) {
@@ -42,6 +48,22 @@ export default function BlankReportPopup({ reports, setRefreshReports }) {
         const id = await createReportResponse.json().then(body => body.id);
         const version = 0;
         const ydoc = new Y.Doc();
+        const editor = new Editor({
+          extensions: [
+            StarterKit,
+            Underline,
+            ImageResize,
+            TextAlign.configure({
+              types: ['heading', 'paragraph'],
+            }),
+            TableKit,
+            TipTapLink.configure({
+              openOnClick: false,
+            }),
+            Collaboration.configure({ document: ydoc })
+          ],
+        });
+        editor.commands.setContent(editor.schema.nodeFromJSON({type: "doc", content: []}));
         const emptyInitialContent = Y.encodeStateAsUpdate(ydoc);
         const contentInitResponse = await fetch(`/api/manage_reports/save_report?id=${encodeURIComponent(id)}&version=${encodeURIComponent(version)}`, {
           method: "POST",

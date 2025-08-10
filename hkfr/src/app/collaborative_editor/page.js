@@ -150,7 +150,7 @@ export default function CollaborativeEditor(){
             TipTapLink.configure({
                 openOnClick: false,
             }),
-            Collaboration.configure({ document: ydocRef.current }),
+            Collaboration.configure({ document: ydocRef.current })
         ],
         immediatelyRender: false,
         onUpdate: () => {
@@ -459,7 +459,7 @@ export default function CollaborativeEditor(){
                     ) : (
                         <EditorContent
                         editor={editor}
-                        className='flex-1 outline-none text-gray-800 text-base prose prose-sm sm:prose lg:prose-lg max-w-none'
+                        className='editor-content flex-1 outline-none text-gray-800 text-base max-w-none'
                         spellCheck={true}
                         style={{ minHeight: "100%" }}
                         />

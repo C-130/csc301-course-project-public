@@ -62,6 +62,7 @@ const messageAwareness = 1
 const messageCmd = 100
 const messageResponse = 120
 const messageAlert = 150
+const messageReady = 200
 
 const sendMessage = (connection, messageType, content) => {
   const msgEncoder = encoding.createEncoder()
@@ -365,10 +366,11 @@ export const setupWSConnection = async (conn, req, { docName = (req.url || '').s
   // scope
   {
     // send sync step 1
-    const encoder = encoding.createEncoder()
-    encoding.writeVarUint(encoder, messageSync)
-    syncProtocol.writeSyncStep1(encoder, doc)
-    send(doc, conn, encoding.toUint8Array(encoder))
+    // const encoder = encoding.createEncoder()
+    // encoding.writeVarUint(encoder, messageSync)
+    // syncProtocol.writeSyncStep1(encoder, doc)
+    // send(doc, conn, encoding.toUint8Array(encoder))
+    sendMessage(conn, messageReady, { message: "server-ready" })
     const awarenessStates = doc.awareness.getStates()
     if (awarenessStates.size > 0) {
       const encoder = encoding.createEncoder()

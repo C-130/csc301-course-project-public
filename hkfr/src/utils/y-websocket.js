@@ -23,6 +23,7 @@ export const messageSync = 0
 export const messageQueryAwareness = 3
 export const messageAwareness = 1
 export const messageAuth = 2
+export const messageReady = 200
 
 /**
  *                       encoder,          decoder,          provider,          emitSynced, messageType
@@ -97,6 +98,24 @@ messageHandlers[messageAuth] = (
   )
 }
 
+const syncOnReady = (encoder, decoder, provider, emitSynced, messageType) => {
+  encoding.writeVarUint(encoder, messageSync)
+  syncProtocol.writeSyncStep1(encoder, provider.doc)
+  provider.ws.send(encoding.toUint8Array(encoder))
+  // broadcast local awareness state
+  if (provider.awareness.getLocalState() !== null) {
+    const encoderAwarenessState = encoding.createEncoder()
+    encoding.writeVarUint(encoderAwarenessState, messageAwareness)
+    encoding.writeVarUint8Array(
+      encoderAwarenessState,
+      awarenessProtocol.encodeAwarenessUpdate(provider.awareness, [
+        provider.doc.clientID
+      ])
+    )
+    provider.ws.send(encoding.toUint8Array(encoderAwarenessState))
+  }
+}
+
 // @todo - this should depend on awareness.outdatedTime
 const messageReconnectTimeout = 30000
 
@@ -120,6 +139,9 @@ const readMessage = (provider, buf, emitSynced) => {
   const messageHandler = provider.messageHandlers[messageType]
   if (/** @type {any} */ (messageHandler)) {
     messageHandler(encoder, decoder, provider, emitSynced, messageType)
+  }
+  if (messageType === messageReady) {
+    syncOnReady(encoder, decoder, provider, emitSynced, messageType)
   }
   return encoder
 }
@@ -202,22 +224,22 @@ const setupWS = (provider) => {
         status: 'connected'
       }])
       // always send sync step 1 when connected
-      const encoder = encoding.createEncoder()
-      encoding.writeVarUint(encoder, messageSync)
-      syncProtocol.writeSyncStep1(encoder, provider.doc)
-      websocket.send(encoding.toUint8Array(encoder))
-      // broadcast local awareness state
-      if (provider.awareness.getLocalState() !== null) {
-        const encoderAwarenessState = encoding.createEncoder()
-        encoding.writeVarUint(encoderAwarenessState, messageAwareness)
-        encoding.writeVarUint8Array(
-          encoderAwarenessState,
-          awarenessProtocol.encodeAwarenessUpdate(provider.awareness, [
-            provider.doc.clientID
-          ])
-        )
-        websocket.send(encoding.toUint8Array(encoderAwarenessState))
-      }
+      // const encoder = encoding.createEncoder()
+      // encoding.writeVarUint(encoder, messageSync)
+      // syncProtocol.writeSyncStep1(encoder, provider.doc)
+      // websocket.send(encoding.toUint8Array(encoder))
+      // // broadcast local awareness state
+      // if (provider.awareness.getLocalState() !== null) {
+      //   const encoderAwarenessState = encoding.createEncoder()
+      //   encoding.writeVarUint(encoderAwarenessState, messageAwareness)
+      //   encoding.writeVarUint8Array(
+      //     encoderAwarenessState,
+      //     awarenessProtocol.encodeAwarenessUpdate(provider.awareness, [
+      //       provider.doc.clientID
+      //     ])
+      //   )
+      //   websocket.send(encoding.toUint8Array(encoderAwarenessState))
+      // }
     }
     provider.emit('status', [{
       status: 'connecting'
