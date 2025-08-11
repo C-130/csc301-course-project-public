@@ -1,14 +1,24 @@
 # HKFR (https://hkfr.live)
 
-[![Unit Tests](https://github.com/your-username/your-repo/actions/workflows/test.yml/badge.svg)](https://github.com/your-username/your-repo/actions/workflows/test.yml)
-[![CI/CD Pipeline](https://github.com/your-username/your-repo/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/your-repo/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/your-username/your-repo/branch/main/graph/badge.svg)](https://codecov.io/gh/your-username/your-repo)
+[![Unit Tests](https://github.com/csc301-2025-y/project-8-chkl/actions/workflows/test.yml/badge.svg)](https://github.com/csc301-2025-y/project-8-chkl/actions/workflows/test.yml)
+[![CI/CD Pipeline](https://github.com/csc301-2025-y/project-8-chkl/actions/workflows/ci.yml/badge.svg)](https://github.com/csc301-2025-y/project-8-chkl/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/csc301-2025-y/project-8-chkl/branch/main/graph/badge.svg)](https://codecov.io/gh/csc301-2025-y/project-8-chkl)
 
 > _Note:_ This document is intended to be relatively short. Be concise and precise. Assume the reader has no prior knowledge of your application and is non-technical. 
 ​
-## Partner Intro (Work in progress)
- * Include the names, emails, titles, primary or secondary point of contact at the partner organization
- * Provide a short description about the partner organization. (2-4 lines)
+## Access HKFR
+
+### Access the homepage
+
+Link to HKFR: [https://hkfr.live](https://hkfr.live)
+ 
+### Access the Documentation
+
+Link to HKFR: [https://doc.hkfr.live](https://doc.hkfr.live)
+ 
+### Access the ArgoCD (Developers Only)
+
+Link to HKFR ArgoCD [https://argocd.hkfr.live](https://argocd.hkfr.live)
 
 ## Description about the project
 Our application is a smart, collaborative software platform designed to modernize and streamline the creation of financial and regulatory reports. From an end-user's perspective, it offers a centralized, efficient, and intelligent solution for reporting professionals (like those in finance, legal, ESG, and investor relations teams, initially focusing on Hong Kong listed companies) and their collaborators (such as external auditors, legal reviewers, and designers) to produce complex documents like annual reports, IPO documents, and ESG reports with greater ease, accuracy, and speed.
@@ -58,18 +68,6 @@ Our MVP focuses on delivering core functionalities essential for collaborative r
         * A formal approval mechanism for the Report Owner or designated approvers to sign off on the final version.
         * Access to version history to track changes and revert if necessary.
 
-## Instructions (Work in progress)
- * Clear instructions for how to use the application from the end-user's perspective
- * How do you access it? For example: Are accounts pre-created or does a user register? Where do you start? etc. 
- * Provide clear steps for using each feature described in the previous section.
- * This section is critical to testing your application and must be done carefully and thoughtfully.
-
-### Access the homepage
-
-Link to HKFR: [https://hkfr.live](https://hkfr.live)
- 
-
-
 ## Tech Stack
 
 The diagram below illustrates the architecture
@@ -89,11 +87,7 @@ Our tech stack is designed for scalability, security, and ease of collaboration,
 
 This stack enables rapid development, robust deployment, and secure, reliable operation of the HKFR application.
 
-### Front End
-
-### Back End
-
-### Infrstructure
+### Infrastructure
 
 The whole hkfr application runs on **Google Cloud Platform**. We have a dedicated folder [infra](./infra/) that documents the infrastructure setup of hkfr. Please read the [Infrastructure README.md](./infra/README.md) to understand how hkfr is hosted on the cloud.
 
@@ -155,7 +149,41 @@ This GitOps approach ensures consistent, auditable, and reliable deployments whi
 
 ### Build and Run Application Locally
 
-TODO: Instruction to run HKFR locally
+1. **Prerequisites:**
+   - Node.js 18.x or 20.x
+   - npm package manager
+   - MongoDB instance (local or cloud)
+
+2. **Environment Setup:**
+   ```bash
+   cd hkfr
+   cp .env.example .env
+   # Edit .env with your MongoDB connection string and JWT secrets
+   ```
+
+3. **Install Dependencies:**
+   ```bash
+   npm install
+   ```
+
+4. **Run Development Server:**
+   ```bash
+   npm run dev
+   ```
+   The application will be available at http://localhost:3000
+
+5. **Run Tests:**
+   ```bash
+   npm run test          # Watch mode
+   npm run test:run      # Single run
+   npm run test:coverage # With coverage report
+   ```
+
+6. **Build for Production:**
+   ```bash
+   npm run build
+   npm start
+   ```
 
 ### Build and Run Application on Google Cloud
 
@@ -214,12 +242,9 @@ npm run test:coverage # With coverage report
 - **`.github/workflows/status-badge.yml`**: Status badge updates
 
 ## Coding Standards and Guidelines
- Keep this section brief, a maximum of 2-3 lines. You would want to read through this [article](https://www.geeksforgeeks.org/coding-standards-and-guidelines/) to get more context about what this section is for before attempting to answer.
-  * These are 2 optional resources that you might want to go through: [article with High level explanation](https://blog.codacy.com/coding-standards-what-are-they-and-why-do-you-need-them/) and [this article with Detailed Explanation](https://google.github.io/styleguide/)
+
+The project follows modern JavaScript/React best practices with ESLint configuration for Next.js. Code must pass linting checks (`npm run lint`) and maintain 100% test coverage for new features. All contributions require code review through pull requests with automated testing validation.
 ​
- ## Licenses 
-​
- Keep this section as brief as possible. You may read this [Github article](https://help.github.com/en/github/creating-cloning-and-archiving-repositories/licensing-a-repository) for a start.
-​
- * What type of license will you apply to your codebase? And why?
- * What affect does it have on the development and use of your codebase?
+## License
+
+This project is licensed under the MIT License. The MIT license was chosen for its simplicity and permissive nature, allowing for both commercial and non-commercial use while maintaining copyright attribution. This license facilitates open collaboration and potential future commercialization of the HKFR platform.
