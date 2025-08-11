@@ -48,22 +48,22 @@ export default function BlankReportPopup({ reports, setRefreshReports }) {
         const id = await createReportResponse.json().then(body => body.id);
         const version = 0;
         const ydoc = new Y.Doc();
-        const editor = new Editor({
-          extensions: [
-            StarterKit,
-            Underline,
-            ImageResize,
-            TextAlign.configure({
-              types: ['heading', 'paragraph'],
-            }),
-            TableKit,
-            TipTapLink.configure({
-              openOnClick: false,
-            }),
-            Collaboration.configure({ document: ydoc })
-          ],
-        });
-        editor.commands.setContent(editor.schema.nodeFromJSON({type: "doc", content: []}));
+        // const editor = new Editor({
+        //   extensions: [
+        //     StarterKit,
+        //     Underline,
+        //     ImageResize,
+        //     TextAlign.configure({
+        //       types: ['heading', 'paragraph'],
+        //     }),
+        //     TableKit,
+        //     TipTapLink.configure({
+        //       openOnClick: false,
+        //     }),
+        //     Collaboration.configure({ document: ydoc })
+        //   ],
+        // });
+        // editor.commands.setContent(editor.schema.nodeFromJSON({type: "doc", content: []}));
         const emptyInitialContent = Y.encodeStateAsUpdate(ydoc);
         const contentInitResponse = await fetch(`/api/manage_reports/save_report?id=${encodeURIComponent(id)}&version=${encodeURIComponent(version)}`, {
           method: "POST",

@@ -54,3 +54,19 @@ body {
 .popup-animate-out {
   animation: popup-fade-out 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.editor-content a {
+  @apply text-blue-500 underline hover:text-blue-600;
+}
+
+.editor-content ul {
+  @apply list-disc pl-5;
+}
+
+.editor-content ol {
+  @apply list-decimal pl-5;
+}
+
+.editor-content blockquote {
+  @apply border-l-4 border-gray-300 pl-4 italic text-gray-500;
+}

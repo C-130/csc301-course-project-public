@@ -19,8 +19,14 @@ export async function GET(request) {
     try {
         const { searchParams } = new URL(request.url);
         const filename = searchParams.get('filename');
+        const reportId = searchParams.get('id');
         const documents = database.collection('documents');
-        const toDownload = await documents.findOne({ filename: filename, uploaderEmail: decoded.email, usage: 'resource' });
+        let toDownload = null;
+        if (reportId) {
+            toDownload = await documents.findOne({ filename: filename, usage: 'resource', dependentIds: reportId });
+        } else {
+            toDownload = await documents.findOne({ filename: filename, usage: 'resource', uploaderEmail: decoded.email });
+        }
         if (!toDownload) {
             return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
         }

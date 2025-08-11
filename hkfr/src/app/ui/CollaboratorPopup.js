@@ -10,6 +10,10 @@ export default function CollaboratorPopup({ docId, isOpen, onClose, setRefreshCo
       alert('Please enter an email');
       return;
     }
+    if (role === '') {
+      alert('Please select a role');
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -59,6 +63,7 @@ export default function CollaboratorPopup({ docId, isOpen, onClose, setRefreshCo
           value={role}
           onChange={(e) => setRole(e.target.value)}
         >
+          <option value={""}>Select one option</option>
           <option value="viewer">Viewer</option>
           <option value="editor">Editor</option>
         </select>

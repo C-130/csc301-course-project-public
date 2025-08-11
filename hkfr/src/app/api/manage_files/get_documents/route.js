@@ -26,8 +26,16 @@ export async function GET(request) {
         return NextResponse.json({ error: "Access Denied" }, { status: 403 });
     }
     try {
+        const { searchParams } = new URL(request.url);
+        const fileType = searchParams.get('type');
         const documents = database.collection('documents');
-        const targetDocs = await documents.find({ uploaderEmail: decoded.email, usage: "resource" }).sort({ filename: 1 }).toArray();
+        let targetDocs = null;
+        if (fileType) {
+            const prefix = new RegExp("^" + fileType, "i");
+            targetDocs = await documents.find({ uploaderEmail: decoded.email, usage: "resource", fileType: { $regex: prefix }}).sort({ filename: 1 }).toArray();
+        } else {
+            targetDocs = await documents.find({ uploaderEmail: decoded.email, usage: "resource" }).sort({ filename: 1 }).toArray();
+        }
         const result = targetDocs.map((obj) => {
             return {
                 id: obj._id,

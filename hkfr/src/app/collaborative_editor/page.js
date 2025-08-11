@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Collaboration from '@tiptap/extension-collaboration';
 import TextAlign from '@tiptap/extension-text-align';
 import { TableKit } from '@tiptap/extension-table';
+import {Image as TipTapImage} from '@tiptap/extension-image';
 import ImageResize from 'tiptap-extension-resize-image';
 import Underline from '@tiptap/extension-underline';
 import { Link as TipTapLink } from "@tiptap/extension-link";
@@ -48,6 +49,8 @@ export default function CollaborativeEditor(){
 
     const ydocRef = useRef();
     const providerRef = useRef();
+    const imageUrlRef = useRef('');
+    const [imageUrl, setImageUrl] = useState('');
     const [version, setVersion] = useState(-1);
     const [canEdit, setCanEdit] = useState(false);
     const [isReportOwner, setIsReportOwner] = useState(false);
@@ -60,6 +63,8 @@ export default function CollaborativeEditor(){
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [exportPopupOpen, setExportPopupOpen] = useState(false);
     const [collaboratorPopupOpen, setCollaboratorPopupOpen] = useState(false);
+    const [imagePopupOpen, setImagePopupOpen] = useState(false);
+    const [existingImages, setExistingImages] = useState([]);
     const [owner, setOwner] = useState('');
     const [editors, setEditors] = useState([]);
     const [viewers, setViewers] = useState([]);
@@ -98,6 +103,22 @@ export default function CollaborativeEditor(){
         }
     }
 
+    const fetchExistingImages = async () => {
+        try {
+            const response = await fetch(`/api/manage_files/get_documents?type=${encodeURIComponent("image")}`, {
+                credentials: "include",
+            });
+            if (!response.ok) {
+                setError(`Error getting existing image resources. Status: ${response.status}`);
+            } else {
+                const images = await response.json().then(body => body.documents);
+                setExistingImages(images);
+            }
+        } catch (err) {
+            setError(err.message);
+        }
+    }
+
     if (!ydocRef.current) {
         ydocRef.current = new Y.Doc();
     }
@@ -124,17 +145,19 @@ export default function CollaborativeEditor(){
                 });
                 if (!response.ok) {
                     setError(`Error getting report. Status: ${response.status}`);
+                } else {
+                    const reportInfo = await response.json();
+                    setCanEdit(reportInfo.canEdit);
+                    setReportName(reportInfo.name);
+                    setIsReportOwner(reportInfo.isOwner);
+                    setVersion(reportInfo.version);
                 }
-                const reportInfo = await response.json();
-                setCanEdit(reportInfo.canEdit);
-                setReportName(reportInfo.name);
-                setIsReportOwner(reportInfo.isOwner);
-                setVersion(reportInfo.version);
             } catch (err) {
                 setError(err.message);
             }
         }
         fetchReportInfo();
+        fetchExistingImages();
         setLoading(false);
     }, []);
 
@@ -142,6 +165,7 @@ export default function CollaborativeEditor(){
         extensions: [
             StarterKit,
             Underline,
+            TipTapImage,
             ImageResize,
             TextAlign.configure({
                 types: ['heading', 'paragraph'],
@@ -179,6 +203,7 @@ export default function CollaborativeEditor(){
                 const formData = new FormData();
                 formData.append('file', file);
                 formData.append('usage', 'resource');
+                formData.append('id', docId);
                 try {
                     const response = await fetch('/api/manage_files/upload', {
                         method: 'POST',
@@ -191,11 +216,14 @@ export default function CollaborativeEditor(){
                         alert(errorMsg);
                     } else {
                         const filename = await response.json().then(body => body.filename);
-                        const imageUrl = `/api/get_document?filename=${encodeURIComponent(filename)}`;
-                        editor.chain().focus().setImage({ src: imageUrl }).run();
+                        imageUrlRef.current = `/api/manage_files/get_document?id=${encodeURIComponent(docId)}&filename=${encodeURIComponent(filename)}`;
+                        const indicator = editor.chain().focus().setImage({ src: imageUrlRef.current }).run();
+                        await fetchExistingImages();
                     }
                 } catch (error) {
                     alert('Image upload failed. Please try again.');
+                } finally {
+                    setImagePopupOpen(false);
                 }
             }
             document.body.removeChild(fileInput);
@@ -294,7 +322,7 @@ export default function CollaborativeEditor(){
                     setShowLinkPopup(true);
                     break;
                 case "importImage":
-                    await handleUploadImage();
+                    setImagePopupOpen(true);
                     break;
                 case "collaborator":
                     if (isReportOwner) {
@@ -390,6 +418,57 @@ export default function CollaborativeEditor(){
             </div>
             {/* Export Popup Overlay */}
             <ExportPopup open={exportPopupOpen} onClose={() => setExportPopupOpen(false)} />
+            {/* Popup for inserting image */}
+            {imagePopupOpen && (
+                <div className='fixed inset-0 flex items-center justify-center z-[5000] bg-black/30'>
+                    <div className='bg-white p-6 rounded shadow-lg'>
+                        <label className='block mb-2 text-sm font-medium text-gray-700'>Select Existing Images</label>
+                        <select
+                          className='w-full border p-2 rounded mb-4'
+                          value={imageUrl}
+                          onChange={(e) => setImageUrl(e.target.value)}
+                        >
+                            <option value={""}>Select one option</option>
+                            {existingImages.map((item) => (
+                                <option key={item.id} value={`/api/manage_files/get_document?id=${encodeURIComponent(docId)}&filename=${encodeURIComponent(item.filename)}`}>
+                                    {item.filename}
+                                </option>
+                            ))}
+                        </select>
+                        <button
+                          className='px-4 py-2 w-full rounded bg-green-400 hover:bg-green-600 text-white'
+                          onClick={handleUploadImage}
+                        >
+                            Upload New Image
+                        </button>
+                        <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => {
+                                setImageUrl('');
+                                setImagePopupOpen(false);
+                              }}
+                              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300 text-gray-800"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (imageUrl === '') {
+                                    alert("Please select a file.");
+                                }
+                                imageUrlRef.current = imageUrl;
+                                const indicator = editor.chain().focus().setImage({ src: imageUrlRef.current }).run();
+                                setImageUrl('');
+                                setImagePopupOpen(false);
+                              }}
+                              className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white"
+                            >
+                                Insert Selected Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             {/* Popup for adding link */}
             {showLinkPopup && (
                 <div className='fixed inset-0 flex items-center justify-center z-[9999] bg-black/30'>
@@ -448,7 +527,7 @@ export default function CollaborativeEditor(){
             </div>
             {/* Editor Content */}
             <div className='flex justify-center w-full'>
-                <div className='bg-white rounded-lg shadow-xl p-8 w-[816px] h-[1056px] flex flex-col border border-gray-200'>
+                <div className='bg-white rounded-lg shadow-xl p-8 w-[816px] h-[1056px] flex flex-col border border-gray-200 overflow-y-auto'>
                     {loading ? (
                         <div className='flex-1 flex items-center justify-center'>
                             <div className='text-center'>
@@ -459,7 +538,7 @@ export default function CollaborativeEditor(){
                     ) : (
                         <EditorContent
                         editor={editor}
-                        className='editor-content flex-1 outline-none text-gray-800 text-base max-w-none'
+                        className='editor-content outline-none text-gray-800 text-base max-w-none'
                         spellCheck={true}
                         style={{ minHeight: "100%" }}
                         />
