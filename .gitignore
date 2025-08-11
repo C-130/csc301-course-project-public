@@ -259,3 +259,13 @@ terraform.rc
 
 #uploads
 hkfr/uploads/
+
+# AI Prompt
+CLAUDE.md
+GEMINI.md
+
+
+# mkdocs site
+
+**/site
+.DS_Store

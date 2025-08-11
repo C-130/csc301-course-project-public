@@ -6,9 +6,19 @@
 
 > _Note:_ This document is intended to be relatively short. Be concise and precise. Assume the reader has no prior knowledge of your application and is non-technical. 
 ​
-## Partner Intro (Work in progress)
- * Include the names, emails, titles, primary or secondary point of contact at the partner organization
- * Provide a short description about the partner organization. (2-4 lines)
+## Access HKFR
+
+### Access the homepage
+
+Link to HKFR: [https://hkfr.live](https://hkfr.live)
+ 
+### Access the Documentation
+
+Link to HKFR: [https://doc.hkfr.live](https://doc.hkfr.live)
+ 
+### Access the ArgoCD (Developers Only)
+
+Link to HKFR ArgoCD [https://argocd.hkfr.live](https://argocd.hkfr.live)
 
 ## Description about the project
 Our application is a smart, collaborative software platform designed to modernize and streamline the creation of financial and regulatory reports. From an end-user's perspective, it offers a centralized, efficient, and intelligent solution for reporting professionals (like those in finance, legal, ESG, and investor relations teams, initially focusing on Hong Kong listed companies) and their collaborators (such as external auditors, legal reviewers, and designers) to produce complex documents like annual reports, IPO documents, and ESG reports with greater ease, accuracy, and speed.
@@ -58,18 +68,6 @@ Our MVP focuses on delivering core functionalities essential for collaborative r
         * A formal approval mechanism for the Report Owner or designated approvers to sign off on the final version.
         * Access to version history to track changes and revert if necessary.
 
-## Instructions (Work in progress)
- * Clear instructions for how to use the application from the end-user's perspective
- * How do you access it? For example: Are accounts pre-created or does a user register? Where do you start? etc. 
- * Provide clear steps for using each feature described in the previous section.
- * This section is critical to testing your application and must be done carefully and thoughtfully.
-
-### Access the homepage
-
-Link to HKFR: [https://hkfr.live](https://hkfr.live)
- 
-
-
 ## Tech Stack
 
 The diagram below illustrates the architecture
@@ -88,10 +86,6 @@ Our tech stack is designed for scalability, security, and ease of collaboration,
 - **Security:** All communication is secured via HTTPS, and sensitive credentials are managed using Google Secret Manager and Kubernetes secrets.
 
 This stack enables rapid development, robust deployment, and secure, reliable operation of the HKFR application.
-
-### Front End
-
-### Back End
 
 ### Infrstructure
 

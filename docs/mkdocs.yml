@@ -1,0 +1,90 @@
+site_name: HKFR Documentation
+site_description: Hong Kong Financial Reporting Platform Documentation
+site_author: HKFR Team
+site_url: https://doc.hkfr.live
+
+repo_name: HKFR
+repo_url: https://github.com/csc301-2025-y/project-8-chkl
+edit_uri: edit/main/docs/docs/
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - navigation.indexes
+    - toc.integrate
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.tabs.link
+    - content.code.annotation
+    - content.code.copy
+  language: en
+
+plugins:
+  - search
+  - mermaid2
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - pymdownx.details
+  - pymdownx.mark
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - User Guide:
+    - Getting Started: user-guide/getting-started.md
+    - How to Access: user-guide/access.md
+    - Creating Reports: user-guide/creating-reports.md
+    - Collaboration: user-guide/collaboration.md
+  - Developer Guide:
+    - Overview: developer/overview.md
+    - Local Development: developer/local-setup.md
+    - Architecture: developer/architecture.md
+    - API Reference: developer/api-reference.md
+    - Testing: developer/testing.md
+  - Infrastructure:
+    - Overview: infrastructure/overview.md
+    - Cloud Setup: infrastructure/cloud-setup.md
+    - Deployment: infrastructure/deployment.md
+    - Monitoring: infrastructure/monitoring.md
+  - About: about.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/csc301-2025-y/project-8-chkl
