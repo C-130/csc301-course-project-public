@@ -70,3 +70,20 @@ body {
 .editor-content blockquote {
   @apply border-l-4 border-gray-300 pl-4 italic text-gray-500;
 }
+
+.editor-content table {
+  @apply table-auto border border-gray-600 w-full;
+}
+
+.editor-content th,
+.editor-content td {
+  @apply border border-gray-600 px-4 py-2 text-left;
+}
+
+td.ProseMirror-selectednode,
+th.ProseMirror-selectednode,
+td.selectedCell,
+th.selectedCell {
+  @apply bg-blue-100 outline outline-blue-500 outline-2;
+  outline-offset: -2px;
+}

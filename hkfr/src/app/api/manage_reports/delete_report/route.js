@@ -27,6 +27,14 @@ export async function DELETE(request) {
         const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
         const [snapshotsToDelete] = await bucket.getFiles({prefix: toDelete.contentPath});
         await Promise.all(snapshotsToDelete.map(snapshot => snapshot.delete()));
+        const documents = database.collection("documents");
+        for (const resourceId of toDelete.resourceIds) {
+            await documents.updateOne({
+                _id: new ObjectId(resourceId),
+            }, {
+                $pull: {dependentIds: resourceId}
+            });
+        }
         return NextResponse.json({ name: toDelete.name }, { status: 200 });
     } catch (error) {
         return NextResponse.json( { error: "Internal Server Error" }, { status: 500 });

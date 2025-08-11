@@ -47,10 +47,22 @@ export default function CollaborativeEditor(){
         { icon: "editor_settings.svg", command: "showSidebar" },
     ];
 
+    const newToolbarIcons = [
+        { icon: "editor_left_align.svg", command: "leftAlign" },
+        { icon: "editor_right_align.svg", command: "rightAlign" },
+        { icon: "editor_center_align.svg", command: "centerAlign" },
+        { icon: "editor_insert_table.svg", command: "insertTable" },
+        { icon: "editor_add_row.svg", command: "addRow" },
+        { icon: "editor_add_column.svg", command: "addColumn" },
+        { icon: "editor_delete_row.svg", command: "deleteRow" },
+        { icon: "editor_delete_column.svg", command: "deleteColumn" },
+        { icon: "editor_merge_cells.svg", command: "mergeCells" }
+    ]
+
     const ydocRef = useRef();
     const providerRef = useRef();
     const imageUrlRef = useRef('');
-    const [imageUrl, setImageUrl] = useState('');
+    const [imageId, setImageId] = useState('');
     const [version, setVersion] = useState(-1);
     const [canEdit, setCanEdit] = useState(false);
     const [isReportOwner, setIsReportOwner] = useState(false);
@@ -170,7 +182,9 @@ export default function CollaborativeEditor(){
             TextAlign.configure({
                 types: ['heading', 'paragraph'],
             }),
-            TableKit,
+            TableKit.configure({
+                table: { resizable: true},
+            }),
             TipTapLink.configure({
                 openOnClick: false,
             }),
@@ -203,26 +217,35 @@ export default function CollaborativeEditor(){
                 const formData = new FormData();
                 formData.append('file', file);
                 formData.append('usage', 'resource');
-                formData.append('id', docId);
+
                 try {
-                    const response = await fetch('/api/manage_files/upload', {
+                    const response1 = await fetch('/api/manage_files/upload', {
                         method: 'POST',
                         body: formData,
                         credentials: 'include',
                     });
 
-                    if (!response.ok) {
-                        const errorMsg = await response.json().then(body => body.error);
+                    if (!response1.ok) {
+                        const errorMsg = await response1.json().then(body => body.error);
                         alert(errorMsg);
-                    } else {
-                        const filename = await response.json().then(body => body.filename);
-                        imageUrlRef.current = `/api/manage_files/get_document?id=${encodeURIComponent(docId)}&filename=${encodeURIComponent(filename)}`;
-                        const indicator = editor.chain().focus().setImage({ src: imageUrlRef.current }).run();
-                        await fetchExistingImages();
+                        return;
                     }
+                    const fileId = await response1.json().then(body => body.id);
+                    const response2 = await fetch(`/api/manage_files/update_dependence?report=${encodeURIComponent(docId)}&resource=${encodeURIComponent(fileId)}`, {
+                        method: 'PATCH',
+                        credentials: 'include',
+                    });
+                    if (!response2.ok) {
+                        const errorMsg = await response2.json().then(body => body.error);
+                        alert(errorMsg);
+                        return;
+                    }
+                    imageUrlRef.current = `/api/manage_files/get_document?report=${encodeURIComponent(docId)}&resource=${encodeURIComponent(fileId)}`;
+                    const indicator = editor.chain().focus().setImage({ src: imageUrlRef.current }).run();
                 } catch (error) {
-                    alert('Image upload failed. Please try again.');
+                    alert(error.stack);
                 } finally {
+                    await fetchExistingImages();
                     setImagePopupOpen(false);
                 }
             }
@@ -234,6 +257,30 @@ export default function CollaborativeEditor(){
         document.body.appendChild(fileInput);
         fileInput.click();
     };
+
+    const handleSelectImage = async () => {
+        try {
+            if (imageId === '') {
+                alert("Please select a file.");
+            }
+            imageUrlRef.current = `/api/manage_files/get_document?report=${encodeURIComponent(docId)}&resource=${encodeURIComponent(imageId)}`;
+            const response = await fetch(`/api/manage_files/update_dependence?report=${encodeURIComponent(docId)}&resource=${encodeURIComponent(imageId)}`, {
+                method: "PATCH",
+                credentials: "include",
+            });
+            if (!response.ok) {
+                const errorMsg = await response.json().then(body => body.error);
+                alert(errorMsg);
+                return;
+            }
+            const indicator = editor.chain().focus().setImage({ src: imageUrlRef.current }).run();
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setImageId('');
+            setImagePopupOpen(false);
+        }   
+    }
 
     const saveChanges = () => {
         if (editor) {
@@ -332,6 +379,33 @@ export default function CollaborativeEditor(){
                 case "showSidebar":
                     setSidebarOpen(true);
                     break;
+                case "leftAlign":
+                    editor.chain().focus().setTextAlign("left").run();
+                    break;
+                case "rightAlign":
+                    editor.chain().focus().setTextAlign("right").run();
+                    break;
+                case "centerAlign":
+                    editor.chain().focus().setTextAlign("center").run();
+                    break;
+                case "insertTable":
+                    editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: false }).run();
+                    break;
+                case "addRow":
+                    editor.chain().focus().addRowAfter().run();
+                    break;
+                case "addColumn":
+                    editor.chain().focus().addColumnAfter().run();
+                    break;
+                case "deleteRow":
+                    editor.chain().focus().deleteRow().run();
+                    break;
+                case "deleteColumn":
+                    editor.chain().focus().deleteColumn().run();
+                    break;
+                case "mergeCells":
+                    editor.chain().focus().mergeCells().run();
+                    break;
             }
         }
     };
@@ -361,32 +435,34 @@ export default function CollaborativeEditor(){
                     <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M12 16V4M12 16l-4-4m4 4l4-4" stroke="#388e3c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><rect x="4" y="16" width="16" height="4" rx="2" fill="#388e3c"/></svg>
                     Export
                 </button>
-                <button
-                    className={`flex items-center gap-2 font-semibold px-5 py-2 rounded-lg shadow ${
-                    isSaving 
-                        ? 'bg-gray-100 text-gray-600' 
-                        : 'bg-blue-100 hover:bg-blue-200 text-blue-800'
-                    }`}
-                    onClick={saveChanges}
-                    disabled={isSaving}
-                    style={{ fontSize: '18px' }}
-                >
-                    {isSaving ? (
-                    <>
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600"></div>
-                        Saving...
-                    </>
-                    ) : (
-                    <>
-                        <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
-                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        <polyline points="17,21 17,13 7,13 7,21" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        <polyline points="7,3 7,8 15,8" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                        Save
-                    </>
-                    )}
-                </button>
+                {canEdit && (
+                    <button
+                        className={`flex items-center gap-2 font-semibold px-5 py-2 rounded-lg shadow ${
+                        isSaving 
+                            ? 'bg-gray-100 text-gray-600' 
+                            : 'bg-blue-100 hover:bg-blue-200 text-blue-800'
+                        }`}
+                        onClick={saveChanges}
+                        disabled={isSaving}
+                        style={{ fontSize: '18px' }}
+                    >
+                        {isSaving ? (
+                        <>
+                            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600"></div>
+                            Saving...
+                        </>
+                        ) : (
+                        <>
+                            <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            <polyline points="17,21 17,13 7,13 7,21" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            <polyline points="7,3 7,8 15,8" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                            Save
+                        </>
+                        )}
+                    </button>
+                )}
                 {isReportOwner && (
                         <button
                         className={`flex items-center gap-2 font-semibold px-5 py-2 rounded-lg shadow ${
@@ -410,7 +486,7 @@ export default function CollaborativeEditor(){
                             <polyline points="17,21 17,13 7,13 7,21" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                             <polyline points="7,3 7,8 15,8" stroke="#1e40af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                             </svg>
-                            Save and Verify Report
+                            Save and Update Version
                         </>
                         )}
                     </button>
@@ -425,12 +501,12 @@ export default function CollaborativeEditor(){
                         <label className='block mb-2 text-sm font-medium text-gray-700'>Select Existing Images</label>
                         <select
                           className='w-full border p-2 rounded mb-4'
-                          value={imageUrl}
-                          onChange={(e) => setImageUrl(e.target.value)}
+                          value={imageId}
+                          onChange={(e) => setImageId(e.target.value)}
                         >
                             <option value={""}>Select one option</option>
                             {existingImages.map((item) => (
-                                <option key={item.id} value={`/api/manage_files/get_document?id=${encodeURIComponent(docId)}&filename=${encodeURIComponent(item.filename)}`}>
+                                <option key={item.id} value={item.id} >
                                     {item.filename}
                                 </option>
                             ))}
@@ -444,7 +520,7 @@ export default function CollaborativeEditor(){
                         <div className="flex justify-end gap-2">
                             <button
                               onClick={() => {
-                                setImageUrl('');
+                                setImageId('');
                                 setImagePopupOpen(false);
                               }}
                               className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300 text-gray-800"
@@ -452,15 +528,7 @@ export default function CollaborativeEditor(){
                                 Cancel
                             </button>
                             <button
-                              onClick={() => {
-                                if (imageUrl === '') {
-                                    alert("Please select a file.");
-                                }
-                                imageUrlRef.current = imageUrl;
-                                const indicator = editor.chain().focus().setImage({ src: imageUrlRef.current }).run();
-                                setImageUrl('');
-                                setImagePopupOpen(false);
-                              }}
+                              onClick={handleSelectImage}
                               className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white"
                             >
                                 Insert Selected Image
@@ -507,23 +575,43 @@ export default function CollaborativeEditor(){
             {/* Invite Collaborator Popup */}
             <CollaboratorPopup isOpen={collaboratorPopupOpen} onClose={() => setCollaboratorPopupOpen(false)} docId={docId} setRefreshCollaborators={setRefreshCollaborators}/>
             {/* Toolbar */}
-            <div className="flex gap-4 mb-8 border-b pb-4 w-full max-w-3xl justify-center">
-                {toolbarIcons.map((item) => (
-                    <button
-                        key={item.icon}
-                        type="button"
-                        onClick={() => execCmd(item.command)}
-                        className={'p-1 rounded hover:bg-gray-100 transition'}
-                        tabIndex={-1}
-                    >
-                        <Image
-                        src={`/${item.icon}`}
-                        alt={item.icon.replace("editor_", "").replace(".svg", "")}
-                        width={28}
-                        height={28}
-                        />
-                    </button>
-                ))}
+            <div className="flex flex-col gap-4 mb-8 border-b pb-4 w-full max-w-3xl justify-center">
+                <div className='flex gap-4 justify-center w-full'>
+                    {toolbarIcons.map((item) => (
+                        <button
+                            key={item.icon}
+                            type="button"
+                            onClick={() => execCmd(item.command)}
+                            className={'p-1 rounded hover:bg-gray-100 transition'}
+                            tabIndex={-1}
+                        >
+                            <Image
+                            src={`/${item.icon}`}
+                            alt={item.icon.replace("editor_", "").replace(".svg", "")}
+                            width={28}
+                            height={28}
+                            />
+                        </button>
+                    ))}
+                </div>
+                <div className='flex gap-4 justify-center w-full'>
+                    {newToolbarIcons.map((item) => (
+                        <button
+                            key={item.icon}
+                            type="button"
+                            onClick={() => execCmd(item.command)}
+                            className={'p-1 rounded hover:bg-gray-100 transition'}
+                            tabIndex={-1}
+                        >
+                            <Image
+                            src={`/${item.icon}`}
+                            alt={item.icon.replace("editor_", "").replace(".svg", "")}
+                            width={28}
+                            height={28}
+                            />
+                        </button>
+                    ))}
+                </div>
             </div>
             {/* Editor Content */}
             <div className='flex justify-center w-full'>

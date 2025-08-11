@@ -31,7 +31,8 @@ export async function POST(request) {
             editorEmails: [],
             viewerEmails: [],
             contentPath: `${decoded.id}/report/${reportId}`,
-            diffPaths: []
+            diffPaths: [],
+            resourceIds: [],
         });
         return NextResponse.json({ id: reportId }, {status: 201});
     } catch (error) {

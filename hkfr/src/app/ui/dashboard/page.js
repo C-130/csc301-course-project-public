@@ -146,7 +146,7 @@ export default function DashboardPage() {
                     <div>
                       <button 
                         onClick={() => handleDeleteReport(report.id)}
-                        className="p-2 hover:bg-red-100 rounded"
+                        className="p-2 rounded hover:bg-red-100"
                         aria-label="Delete report"
                       >
                         <img 

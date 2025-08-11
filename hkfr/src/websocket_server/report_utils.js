@@ -1,3 +1,4 @@
+import { yDocToProsemirrorJSON } from "y-prosemirror";
 import { database } from "./db.js";
 import { storage } from "./gcs.js";
 import { ObjectId } from "mongodb";
@@ -139,4 +140,70 @@ export async function setInitialContent(doc, user) {
     }
     doc.version = report.version;
     doc.existingState = Y.encodeStateVector(doc);
+}
+
+function collectImageUsageFromJSON(node) {
+    let images = [];
+    if (node && typeof node === "object") {
+        if (node.type === "image" && node.attrs?.src) {
+            try {
+                const {searchParams} = new URL(node.attrs.src, "http://dummybase");
+                const image = searchParams.get("resource");
+                if (image) {
+                    images.push(image);
+                }
+            } catch (err) {
+                console.error(err.stack);
+            }
+        }
+        if (Array.isArray(node.content)) {
+            for (const child of node.content) {
+                images = images.concat(collectImageUsageFromJSON(child));
+            }
+        }
+    }
+    return images;
+}
+
+export async function markAndSweepImages(doc, user) {
+    try {
+        const root = yDocToProsemirrorJSON(doc, "default");
+        const images = collectImageUsageFromJSON(root);
+        const reports = database.collection("reports");
+        const documents = database.collection("documents");
+        const report = await reports.findOne({
+            _id: new ObjectId(doc.name),
+            $or: [
+                {ownerEmail: user.email},
+                {editorEmails: user.email}
+            ]
+        });
+        const newResourceIds = [];
+        for (const resourceId of report.resourceIds) {
+            if (images.includes(resourceId)) {
+                newResourceIds.push(resourceId);
+            } else {
+                const modifiedDoc = await documents.findOneAndUpdate({
+                    _id: new ObjectId(resourceId),
+                    dependentIds: doc.name,
+                }, {
+                    $pull: {dependentIds: doc.name}
+                }, {
+                    returnDocument: "after",
+                });
+            }
+        }
+        const modifiedReport = await reports.findOneAndUpdate({
+            _id: new ObjectId(doc.name),
+            $or: [
+                {ownerEmail: user.email},
+                {editorEmails: user.email}
+            ]
+        }, {
+            $set: {resourceIds: newResourceIds},
+        });
+        return {successful: true, message: "Unmarked unused images."};
+    } catch (err) {
+        return {successful: false, message: err.message};
+    }
 }

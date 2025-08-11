@@ -30,14 +30,20 @@ export async function DELETE(request) {
         const documents = database.collection('documents');
         const { searchParams } = new URL(request.url);
         const filename = searchParams.get('filename');
-        const toDelete = await documents.findOneAndDelete({ filename: filename, uploaderEmail: decoded.email, usage: "resource" });
+        const toDelete = await documents.findOne({ filename: filename, uploaderEmail: decoded.email, usage: "resource" });
         if (!toDelete) {
             return NextResponse.json({ error: "Filename doesn't exist." }, { status: 404 });
         }
-        const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
-        const fileToDelete = bucket.file(toDelete.filePath);
-        await fileToDelete.delete();
-        return NextResponse.json({ toDelete }, { status: 200 });
+        if (toDelete.dependentIds.length > 0) {
+            // console.log(toDelete.dependentIds);
+            return NextResponse.json({ error: "This document is still in use in reports." }, { status: 409});
+        } else {
+            const bucket = storage.bucket(process.env.USER_UPLOADS_BUCKET);
+            const fileToDelete = bucket.file(toDelete.filePath);
+            await fileToDelete.delete();
+            await documents.deleteOne({ filename: filename, uploaderEmail: decoded.email, usage: "resource" });
+            return NextResponse.json({ toDelete }, { status: 200 });
+        }
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }

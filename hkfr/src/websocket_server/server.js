@@ -44,7 +44,7 @@ async function authenticate(request){
   if (!report) {
     return [false, null]
   }
-  return [(userEmail === report.ownerEmail) || (report.editorEmails.includes(userEmail)), decoded]
+  return [(userEmail === report.ownerEmail) || (report.editorEmails.includes(userEmail)) || (report.viewerEmails.includes(userEmail)), decoded]
 }
 
 // wss.on('connection', setupWSConnection)

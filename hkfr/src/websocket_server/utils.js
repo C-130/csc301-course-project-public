@@ -13,7 +13,7 @@ import { ObjectId } from 'mongodb'
 
 import { callbackHandler, isCallbackSet } from "./callback.js"
 
-import { saveReportToBucket, saveAndVerifyReport, setInitialContent } from './report_utils.js'
+import {markAndSweepImages, saveReportToBucket, saveAndVerifyReport, setInitialContent } from './report_utils.js'
 
 import { database } from './db.js'
 
@@ -210,10 +210,16 @@ const messageListener = async (conn, doc, message) => {
             return
           }
           if (customMsg.version !== doc.version) {
-            sendMessage(conn, messageResponse, {cmd: cmdSave, successful: false, message: "Version mismatch between frontend and shared doc."})
+            sendMessage(conn, messageResponse, {cmd: cmdSave, successful: false, message: `Version mismatch between frontend and shared doc. Frontend: ${customMsg.version}, backend: ${doc.version}`})
             return
           }
           const user = conn.user
+          const result = await markAndSweepImages(doc, user);
+          if (!result.successful) {
+            result.cmd = cmdSave;
+            sendMessage(conn, messageResponse, result);
+            return
+          }
           const reportId = doc.name
           const newState = Y.encodeStateVector(doc)
           const update = Y.encodeStateAsUpdate(doc, doc.existingState)
@@ -228,10 +234,16 @@ const messageListener = async (conn, doc, message) => {
             return
           }
           if (customMsg.version !== doc.version) {
-            sendMessage(conn, messageResponse, {cmd: cmdSaveAndVerify, successful: false, message: "Version mismatch between frontend and shared doc."})
+            sendMessage(conn, messageResponse, {cmd: cmdSaveAndVerify, successful: false, message: `Version mismatch between frontend and shared doc. Frontend: ${customMsg.version}, backend: ${doc.version}`})
             return
           }
           const user = conn.user
+          const result = await markAndSweepImages(doc, user);
+          if (!result.successful) {
+            result.cmd = cmdSaveAndVerify;
+            sendMessage(conn, messageResponse, result);
+            return
+          }
           const reportId = doc.name
           const newState = Y.encodeStateVector(doc)
           const update = Y.encodeStateAsUpdate(doc)
@@ -245,6 +257,7 @@ const messageListener = async (conn, doc, message) => {
               closeConn(doc, curConn)
             }
             doc.destroy()
+            docs.delete(reportId)
           }
         } else if (customMsg.cmd === cmdRemoveCollaborator) {
           try {

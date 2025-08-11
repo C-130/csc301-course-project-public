@@ -3,6 +3,7 @@ import { Readable } from "stream";
 import { verifyToken } from "@/utils/auth";
 import { storage } from "@/utils/gcs";
 import { database } from "@/utils/db";
+import { ObjectId } from "mongodb";
 
 /**
  * Handles authenticated file uploads for users.
@@ -30,7 +31,6 @@ export async function POST(request) {
         const data = await request.formData();
         const file = data.get('file');
         const usage = data.get('usage');
-        const reportId = data.get('id');
         if (!file) {
             return NextResponse.json({ error: "No files received." }, { status: 400 });
         }
@@ -59,11 +59,9 @@ export async function POST(request) {
                 reject(err);
             });
         });
-        let dependentIds = [];
-        if (reportId) {
-            dependentIds = [reportId];
-        }
+        const insertId = new ObjectId();
         await documents.insertOne({
+            _id: insertId,
             filename: file.name,
             filePath: fileObjName,
             fileSize: file.size,
@@ -71,9 +69,9 @@ export async function POST(request) {
             uploaderEmail: decoded.email,
             usage: usage,
             createdAt: new Date(),
-            dependentIds: dependentIds,
+            dependentIds: [],
         });
-        return NextResponse.json({ filename: file.name }, {status: 201});
+        return NextResponse.json({ id: insertId, filename: file.name }, {status: 201});
     } catch (error) {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
