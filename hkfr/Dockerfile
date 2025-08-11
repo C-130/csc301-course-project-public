@@ -1,3 +1,4 @@
+# Stage 1: Build the application
 FROM node:20-alpine AS builder
 WORKDIR /app
 
@@ -8,8 +9,13 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
+
+# Stage 2: Create the production image
 FROM node:20-alpine
 WORKDIR /app
+
+# Install Pandoc and LaTeX for PDF generation
+RUN apk add --no-cache pandoc texlive-full
 
 COPY package*.json ./
 RUN npm ci --production
