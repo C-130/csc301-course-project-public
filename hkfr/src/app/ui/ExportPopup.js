@@ -5,7 +5,7 @@ import exportDocx from '../../../public/export_docx_symbol.svg';
 import exportFullEllipse from '../../../public/export_full_ellipse.svg';
 import exportHalfEllipse from '../../../public/export_half_ellipse.svg';
 
-export default function ExportPopup({ open, onClose }) {
+export default function ExportPopup({ open, onClose, docId, editor }) {
   const [isVisible, setIsVisible] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -34,6 +34,52 @@ export default function ExportPopup({ open, onClose }) {
     }, 250); // match fade-out duration
   };
 
+  async function inlineImages(html) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    const imgs = doc.querySelectorAll('img');
+    
+    for (const img of imgs) {
+      const response = await fetch(img.src, { credentials: 'include' });
+      const blob = await response.blob();
+      const base64 = await blobToBase64(blob);
+      img.src = `data:${blob.type};base64,${base64}`;
+    }
+    
+    return doc.documentElement.outerHTML;
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result.split(',')[1]);
+      reader.readAsDataURL(blob);
+    });
+  }
+
+
+  const handleExportPdf = async () => {
+    const htmlContent = editor.getHTML();
+    const safeHtml = await inlineImages(htmlContent);
+    const response = await fetch(`/api/manage_reports/export_report?id=${encodeURIComponent(docId)}`, {
+      method: 'POST',
+      body: new Blob([safeHtml], {type: "text/html"}),
+    });
+    if (!response.ok) {
+      alert('Failed to generate PDF');
+    } else {
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `report${docId}.pdf`
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
       <div className={
@@ -58,9 +104,11 @@ export default function ExportPopup({ open, onClose }) {
         <div className="flex gap-8 w-full justify-center z-10">
           {/* PDF */}
           <div className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer">
-            <Image src={exportPdf} alt="PDF" width={60} height={60} className="mb-4" />
-            <span className="text-2xl font-bold text-gray-800 mb-2">PDF</span>
-            <span className="text-gray-400 text-base">Download as PDF file</span>
+            <button onClick={handleExportPdf} className="flex flex-col items-center w-full">
+              <Image src={exportPdf} alt="PDF" width={60} height={60} className="mb-4" />
+              <span className="text-2xl font-bold text-gray-800 mb-2">PDF</span>
+              <span className="text-gray-400 text-base">Download as PDF file</span>
+            </button>
           </div>
           {/* DOCX */}
           <div className="flex flex-col items-center bg-white rounded-xl shadow-md p-8 w-72 hover:shadow-lg transition cursor-pointer">

@@ -493,7 +493,7 @@ export default function CollaborativeEditor(){
                 )}
             </div>
             {/* Export Popup Overlay */}
-            <ExportPopup open={exportPopupOpen} onClose={() => setExportPopupOpen(false)} />
+            <ExportPopup open={exportPopupOpen} onClose={() => setExportPopupOpen(false)} docId={docId} editor={editor} />
             {/* Popup for inserting image */}
             {imagePopupOpen && (
                 <div className='fixed inset-0 flex items-center justify-center z-[5000] bg-black/30'>
