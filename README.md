@@ -248,3 +248,13 @@ The project follows modern JavaScript/React best practices with ESLint configura
 ## License
 
 This project is licensed under the MIT License. The MIT license was chosen for its simplicity and permissive nature, allowing for both commercial and non-commercial use while maintaining copyright attribution. This license facilitates open collaboration and potential future commercialization of the HKFR platform.
+
+## Note on Contributions
+
+Some code in this project comes from the original course repository (template and other students' work). My contributions are primarily in the `editor_collaboration` branch, implementing:
+
+- CRDT-based collaborative editing (Yjs)
+- tiptap integration
+- WebSocket sync layer
+
+Apart from that, I've also contributed to file creation, update, and deletion api routes that interacted with database and GCS buckets.
